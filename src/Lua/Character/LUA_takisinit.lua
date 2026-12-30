@@ -34,6 +34,7 @@ local includes = {
 	"legacy.lua",
 	"sounds.lua",
 	"achievements.lua",
+	"bosshud.lua",
 	"player.lua",
 	"mobjs.lua",
 }
