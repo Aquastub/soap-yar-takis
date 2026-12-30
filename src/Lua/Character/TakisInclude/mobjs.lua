@@ -980,3 +980,49 @@ end, MT_TAKIS_DUMMY)
 addHook("NetVars", function(net)
 	takis_dummycolors = net($)
 end)
+
+
+-- Original one-shot gameplay event hooks adapted to the shared Soap player state.
+-- Fire Flower kills can restore one Takis heart charge.
+addHook("MobjDeath", function(target, inflictor, source)
+	if not (source and source.valid and source.player) then return end
+	local p = source.player
+	if source.skin ~= TAKIS_SKIN then return end
+	local soap = p.soaptable
+	if not soap then return end
+	if p.powers[pw_shield] & SH_FIREFLOWER
+	and soap.heartcards ~= TAKIS_MAX_HEARTCARDS
+		TakisHealPlayer(p, source, soap, 1, 1)
+		S_StartSound(source, sfx_takhel, p)
+	end
+end, MT_FIREFLOWER)
+
+-- Preserve the original spikeball death burst without importing the old dust system.
+addHook("MobjDeath", function(mo, inflictor, source)
+	if not (mo and mo.valid) then return end
+	local ghost = P_SpawnGhostMobj(mo)
+	if ghost and ghost.valid
+		ghost.flags2 = $|MF2_DONTDRAW
+		ghost.fuse = 3*TR
+		local deathSound = mobjinfo[MT_SPIKE] and mobjinfo[MT_SPIKE].deathsound
+		if deathSound then S_StartSound(ghost, deathSound) end
+	end
+	for i = 0, 5
+		local dust = P_SpawnMobjFromMobj(mo,
+			P_RandomRange(-10,10)*mo.scale,
+			P_RandomRange(-10,10)*mo.scale,
+			P_RandomRange(0,10)*mo.scale,
+			MT_THOK)
+		if dust and dust.valid
+			dust.flags = $|MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOCLIPTHING
+			dust.sprite = SPR_PLAY
+			dust.frame = A|FF_TRANS50
+			dust.tics, dust.fuse = 20, 20
+			dust.color = SKINCOLOR_WHITE
+			dust.colorized = true
+			dust.momx = P_RandomRange(-5,5)*mo.scale
+			dust.momy = P_RandomRange(-5,5)*mo.scale
+			P_SetObjectMomZ(dust, P_RandomRange(-5,10)*mo.scale)
+		end
+	end
+end, MT_SPIKEBALL)
