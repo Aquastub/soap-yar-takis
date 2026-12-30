@@ -234,6 +234,10 @@ addHook("MobjMoveCollide", function(shot, target)
 	if not shot.parent or not shot.parent.valid then return end
 	if target == shot.parent then return false end
 	if not target.health or target.health <= 0 then return end
+	-- Match the legacy projectile's vertical-overlap test; horizontal contact
+	-- alone should not hit an object on a different floor.
+	if shot.z > target.z + target.height then return end
+	if target.z > shot.z + shot.height then return end
 	if target.flags & MF_SHOOTABLE
 		P_DamageMobj(target, shot, shot.parent, 1)
 		if shot and shot.valid then P_RemoveMobj(shot) end
