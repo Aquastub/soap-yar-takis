@@ -1328,6 +1328,11 @@ addHook("MobjDeath", function(emblem, inflictor, source)
 	if not (p and p.valid and source.skin == TAKIS_SKIN) then return end
 	local soap = p.soaptable
 	if not soap then return end
+	-- The original emblem carries a soda child used by its display animation.
+	-- Remove it on collection so it cannot remain behind as an orphan.
+	if emblem.soda and emblem.soda.valid
+		P_RemoveMobj(emblem.soda)
+	end
 
 	-- Original emblem reward: a burst of floating notes plus clutch combo.
 	S_StartSound(source, sfx_sptclt)
