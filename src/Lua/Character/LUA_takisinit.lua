@@ -28,6 +28,7 @@ rawset(_G, "CLUTCH_OKAY", 12)
 rawset(_G, "CLUTCH_BAD", 7)
 
 local includes = {
+	"legacy.lua",
 	"sounds.lua",
 	"player.lua",
 	"mobjs.lua",
