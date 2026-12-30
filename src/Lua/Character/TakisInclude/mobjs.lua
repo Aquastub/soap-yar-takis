@@ -1052,7 +1052,7 @@ end, MT_TAKIS_AFTERIMAGE)
 addHook("MobjRemoved", function(ai)
 	if ai.takis_countreleased then return end
 	ai.takis_countreleased = true
-	local p = (ai.target and ai.target.valid) and ai.target.player or nil
+	local p = ai.takis_owner
 	if p and p.soaptable
 		p.soaptable.afterimagecount = max(0, (p.soaptable.afterimagecount or 1) - 1)
 	end
