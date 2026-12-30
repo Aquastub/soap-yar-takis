@@ -886,7 +886,7 @@ addHook("MobjSpawn", function(dummy)
 	end
 	dummy.spawnthok = anchor
 	dummy.takis_metalgibs = false
-	dummy.flashingtics = flashingtics/4
+	dummy.flashingtics = takis_dummy_flash_tics
 	dummy.awayfromhome = 0
 	dummy.waveoffset = P_RandomRange(-50, 50)*FU
 
