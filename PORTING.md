@@ -113,3 +113,11 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Added the original crate family with the verified source map-editor IDs (7003, 7005, and 7006), health, dimensions, and solid/shootable behavior.
 - Added a safe crate break state and heart-crate healing for Takis using the target's shared heart-card health helper.
 - The original camera-culled 3D crate shell, full gib burst, quake, and multiplayer respawn behavior are not yet ported; those depend on legacy camera/effect helpers and will be adapted separately.
+
+
+### Crate rendering and break effects
+
+- Added native 3D crate rendering from six paper-sprite planes, covering heart, small, and big crate variants. Plane objects are non-solid and cleaned up when the parent is removed or destroyed.
+- Imported the remaining crate top/bottom patches and all eight original crate-gib patches.
+- Added an eight-piece paper-sprite burst on crate destruction without depending on the source mod's missing legacy gib helper.
+- The source's camera-frustum culling and camera-specific quake remain intentionally omitted; the port uses always-present 3D planes to avoid a hard dependency on its camera subsystem.
