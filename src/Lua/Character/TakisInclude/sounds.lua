@@ -69,3 +69,8 @@ SafeFreeslot("sfx_shgnl", "sfx_shgns", "sfx_shgnk")
 sfxinfo[sfx_shgnl].caption = "Time to kick ass!"
 sfxinfo[sfx_shgns].caption = "BLAMMO!!"
 sfxinfo[sfx_shgnk].caption = "Detransfo"
+
+
+-- Original Takis crate break sound (DSTAKCBK.ogg in src/Sounds/Crates).
+SafeFreeslot("sfx_takcbk")
+sfxinfo[sfx_takcbk].caption = "Crate break"
