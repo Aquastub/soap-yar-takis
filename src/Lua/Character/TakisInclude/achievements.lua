@@ -100,6 +100,8 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	soap.achievements = soap.achievements or 0
 	if soap.achievements & achievement then return false end
 	soap.achievements = $|achievement
+	soap.achievementQueue = soap.achievementQueue or {}
+	table.insert(soap.achievementQueue, {bit = achievement, tics = 5*TR})
 	if p == consoleplayer then
 		CONS_Printf(p, "\\x82Achievement unlocked: \\x83"..data.name)
 		TakisSaveAchievements(p)
@@ -107,3 +109,30 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	S_StartSound(nil, sfx_itemup, p)
 	return true
 end)
+
+
+-- Compact per-player unlock banner. The original Steam-style HUD is being
+-- adapted to the target HUD rather than copying its old global state.
+addHook("HUD", function(v, p)
+	if not (p and p.valid and p.soaptable) then return end
+	local queue = p.soaptable.achievementQueue
+	if not (queue and #queue) then return end
+	local item = queue[1]
+	local data = TAKIS_ACHIEVEMENTINFO[item.bit]
+	if not data then
+		table.remove(queue, 1)
+		return
+	end
+	local alpha = 0
+	if item.tics < 10 then alpha = (10-item.tics)<<V_ALPHASHIFT end
+	local y = 168
+	v.drawFill(4, y-3, 152, 27, 31|alpha, V_SNAPTOLEFT|V_SNAPTOBOTTOM)
+	v.drawString(9, y, "ACHIEVEMENT UNLOCKED", V_SNAPTOLEFT|V_SNAPTOBOTTOM|V_ALLOWLOWERCASE|alpha, "thin")
+	v.drawString(9, y+10, data.name, V_SNAPTOLEFT|V_SNAPTOBOTTOM|V_ALLOWLOWERCASE|V_YELLOWMAP|alpha, "thin")
+	if data.icon then
+		local patch = v.cachePatch(data.icon)
+		if patch then v.drawScaled(142*FU, (y+11)*FU, FU/4, patch, V_SNAPTOLEFT|V_SNAPTOBOTTOM|alpha) end
+	end
+	item.tics = $-1
+	if item.tics <= 0 then table.remove(queue, 1) end
+end, "game")
