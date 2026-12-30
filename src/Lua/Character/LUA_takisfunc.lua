@@ -1069,6 +1069,7 @@ rawset(_G, "Takis_DoShotgunShot", function(p)
 			me.height/2, MT_TAKIS_GUNSHOT)
 		if shot and shot.valid
 			shot.parent = me
+			shot.target = me
 			shot.timealive = 1
 			shot.angle = p.drawangle + i*spread
 			P_Thrust(shot, shot.angle, 120*me.scale + soap.accspeed)
