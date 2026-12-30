@@ -17,6 +17,9 @@ legacyconst("TAKIS_PART_COMBOTIME", 4*TR/5)
 legacyconst("TAKIS_TOOLTIP_TIME", 5*TR)
 legacyconst("TAKIS_3D_FLAGS", MF_NOGRAVITY|MF_NOCLIPTHING|MF_NOCLIP|MF_SCENERY)
 legacyconst("TAKIS_SKIN", "takisthefox")
+legacyconst("TAKIS_TAUNT_DIST", 75*FU)
+legacyconst("TF_TAUNTKILL", 1<<0)
+legacyconst("TF_MOBILE", 1<<1)
 legacyconst("CR_TAKISKART", 20)
 
 local transformations = {
