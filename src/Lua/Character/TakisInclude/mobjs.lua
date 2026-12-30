@@ -98,12 +98,47 @@ addHook("MobjThinker", function(card)
 		P_RemoveMobj(card)
 		return
 	end
+
+	-- Keep the collectible visible only to Takis players, matching the
+	-- original character-specific pickup presentation.
+	if displayplayer and displayplayer.valid
+	and skins[displayplayer.skin]
+	and skins[displayplayer.skin].name ~= TAKIS_SKIN
+		card.flags2 = $|MF2_DONTDRAW
+	else
+		card.flags2 = $ &~MF2_DONTDRAW
+	end
+
+	-- Small pink particles are optional so this remains compatible with
+	-- builds that do not define the original sparkle object.
+	local sparkletype = rawget(_G, "MT_BOXSPARKLE")
+	if sparkletype and leveltime%10 == 0 and P_RandomChance(FU*3/4)
+		local sparkle = P_SpawnMobjFromMobj(card,
+			P_RandomRange(-card.radius, card.radius),
+			P_RandomRange(-card.radius, card.radius),
+			P_RandomRange(0, card.height),
+			sparkletype)
+		if sparkle and sparkle.valid
+			sparkle.colorized = true
+			sparkle.color = SKINCOLOR_ROSY
+			P_SetObjectMomZ(sparkle, P_RandomRange(1,2)*FU)
+			if card.flags2 & MF2_DONTDRAW
+				sparkle.flags2 = $|MF2_DONTDRAW
+			end
+		end
+	end
+
 	if P_IsObjectOnGround(card)
+		if card.eflags & MFE_JUSTHITFLOOR and -(card.lastmomz or 0) > 2*FU
+			P_SetObjectMomZ(card, -FixedDiv(card.lastmomz, card.scale)/2)
+			if sfx_hrtcdt then S_StartSound(card, sfx_hrtcdt) end
+		end
 		card.groundtime = $+1
 		card.spriteyoffset = 3*FU + FixedMul(FU, sin(card.groundtime*3*ANG2))
 	else
 		card.groundtime = max(0, card.groundtime-1)
 	end
+	card.lastmomz = card.momz
 end, MT_TAKIS_HEARTCARD)
 
 addHook("MobjDeath", function(card, inf, source)
