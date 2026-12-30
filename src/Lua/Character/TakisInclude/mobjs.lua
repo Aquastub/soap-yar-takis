@@ -1377,3 +1377,12 @@ addHook("GameQuit", function(quit)
 		TakisSaveAchievements(p)
 	end
 end)
+
+
+-- NiGHTS-map egg capsules are nudged back to avoid the original
+-- OpenGL z-fighting issue. The old global drone registry is not needed here.
+addHook("MobjSpawn", function(drone)
+	if maptol and TOL_NIGHTS and (maptol & TOL_NIGHTS) then
+		drone.dispoffset = -1
+	end
+end, MT_EGGCAPSULE)
