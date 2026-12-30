@@ -1209,3 +1209,23 @@ function TakisSpawnSPB(owner, target, x, y, z)
 	if target and target.valid and target.health then spb.target = target end
 	return spb
 end
+
+
+-- Spawn the original starpost Pongler feedback marker.
+function TakisSpawnPongler(mo, ang)
+	if not (mo and mo.valid) then return end
+	local pong = P_SpawnMobjFromMobj(mo,
+		P_ReturnThrustX(nil, ang + ANGLE_90, mo.radius),
+		P_ReturnThrustY(nil, ang + ANGLE_90, mo.radius),
+		mo.height/2, MT_TAKIS_PONGLER)
+	if not (pong and pong.valid) then return end
+	pong.momz = 3*mo.scale*P_MobjFlip(mo)
+	local oldscale = pong.scale
+	pong.scale = $/6
+	pong.destscale = oldscale
+	pong.scalespeed = 0
+	pong.angle = ang + ANGLE_90
+	pong.frame = P_RandomRange(A, 7)
+	pong.flags2 = $|MF2_DONTDRAW
+	return pong
+end
