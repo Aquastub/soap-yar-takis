@@ -134,3 +134,10 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 
 - Ported the source crate impact response to the target's shared player state: ends an active dive/hammer sequence, restores the jump flags when the attacker is airborne, and triggers SoapYAR's native quake effect when available.
 - Imported and registered the original `DSTAKCBK.ogg` crate-break sound instead of relying on an unrelated fallback sound.
+
+
+### Achievement compatibility foundation
+
+- Registered the original achievement IDs and metadata (22 entries), including single-player, multiplayer, and secret flags.
+- Added a SoapYAR-native `TakisAwardAchievement` entry point and shared per-player achievement bitfield, with mode checks, duplicate prevention, local unlock notification, and sound.
+- This is deliberately a foundation rather than full achievement parity: the source's local-file save/load protocol, trophy actor, Steam-style HUD queue, and multiplayer broadcast presentation still need to be adapted to SoapYAR's persistence and HUD systems.
