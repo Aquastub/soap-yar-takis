@@ -284,3 +284,22 @@ addHook("MobjDeath", function(gun, inflictor)
 	end
 	S_StartSound(inflictor, sfx_shgnk)
 end, MT_TAKIS_SHOTGUN)
+
+
+-- Additive colored trail, adapted from the original projectile's visual style.
+local shotguntrailcolors = {SKINCOLOR_FLAME, SKINCOLOR_GARNET, SKINCOLOR_KETCHUP}
+addHook("MobjThinker", function(shot)
+	if not (shot and shot.valid) then return end
+	shot.timealive = (shot.timealive or 0) + 1
+	shot.color = shotguntrailcolors[P_RandomRange(1, #shotguntrailcolors)]
+	local ghost = P_SpawnGhostMobj(shot)
+	if ghost and ghost.valid
+		ghost.fuse = TR/2
+		ghost.colorized = true
+		ghost.blendmode = AST_ADD
+		ghost.destscale = ghost.scale
+		ghost.angle = shot.angle + FixedAngle(P_RandomRange(-20, 20)*FU)
+		P_Thrust(ghost, ghost.angle, -P_RandomRange(10, 20)*shot.scale)
+		P_SetObjectMomZ(ghost, P_RandomRange(-3, 3)*ghost.scale)
+	end
+end, MT_TAKIS_GUNSHOT)
