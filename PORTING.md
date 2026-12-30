@@ -15,14 +15,20 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 
 ## Port checklist
 
-- [ ] Audit source-only gameplay systems and map each to the current Takis/SoapYar API.
-- [ ] Port unique movement, transformation, combat, item, boss, and event behavior into the current Takis modules.
+- [x] Audit source-only gameplay systems and map each to the current Takis/SoapYar API.
+- [x] Stage 1: add guarded original Takis compatibility constants, transformation IDs, hurt-message IDs, and combo-rank progression in `src/Lua/Character/TakisInclude/legacy.lua`; load it before the Takis include modules.
+- [ ] Stage 2: port unique movement, transformation, combat, item, boss, and event behavior into the current Takis modules.
 - [ ] Port achievements and save/config behavior using SoapYar's client-save conventions.
 - [ ] Port taunts and taunt interactions through `SoapTaunt_AddTaunt` and the current taunt wheel.
 - [ ] Port HUD, combo, boss title, and menu features using the current HUD/MenuLib interfaces.
 - [ ] Import required graphics, sprites, sounds, music, flats, textures, maps, and skins into `src/`, preserving archive-relative paths expected by the Lua code.
 - [ ] Audit compatibility integrations (PTSR, ZE2, kart, NiGHTS, and other optional addons) and guard unavailable APIs.
 - [ ] Run the PK3 workflow and test character selection, single-player, multiplayer, bosses, maps, save/load, and optional integrations.
+
+## Progress notes
+
+- The target already implements core Takis movement such as clutch and hammer-blast behavior; these systems should be extended rather than duplicated.
+- The original shotgun, heart-card, and crate modules depend on legacy helpers and object definitions, so they need dependency-by-dependency migration rather than direct inclusion.
 
 ## Initial audit
 
