@@ -1319,3 +1319,51 @@ addHook("MobjRemoved", function(spb)
 	if spb.viewaway and spb.viewaway.valid then P_RemoveMobj(spb.viewaway) end
 end, MT_TAKIS_BOMBLMAO)
 
+
+
+-- Emblem and token rewards from the original Takis event hooks.
+addHook("MobjDeath", function(emblem, inflictor, source)
+	if not (emblem and emblem.valid and source and source.valid) then return end
+	local p = source.player
+	if not (p and p.valid and source.skin == TAKIS_SKIN) then return end
+	local soap = p.soaptable
+	if not soap then return end
+
+	-- Original emblem reward: a burst of floating notes plus clutch combo.
+	S_StartSound(source, sfx_sptclt)
+	for n = 1, P_RandomRange(15, 20) do
+		local note = P_SpawnMobjFromMobj(emblem, 0, 0, 0, MT_THOK)
+		if note and note.valid then
+			note.flags = $|MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOCLIPTHING
+			note.sprite = SPR_TMIS
+			note.frame = P_RandomRange(K, M)
+			note.tics = 3*TR
+			note.fuse = 3*TR
+			note.angle = FixedAngle(P_RandomRange(0, 360)*FU)
+			P_Thrust(note, note.angle, P_RandomRange(5, 10)*note.scale)
+			P_SetObjectMomZ(note, P_RandomRange(-10, 10)*FU)
+		end
+	end
+	if soap.clutch then
+		soap.clutch.combo = (soap.clutch.combo or 0) + 1
+		soap.clutch.combotime = max(soap.clutch.combotime or 0, 2*TR)
+	end
+end, MT_EMBLEM)
+
+addHook("MobjDeath", function(token, inflictor, source)
+	if not (token and token.valid and source and source.valid) then return end
+	if not (source.player and source.skin == TAKIS_SKIN) then return end
+	-- The old status-face HUD is not present in SoapYAR; preserve the reward
+	-- as a timed player-state signal for the current HUD/character systems.
+	for p in players.iterate do
+		if p and p.valid and p.soaptable then
+			p.soaptable.tokenhappytime = 3*TR/2
+		end
+	end
+end, MT_TOKEN)
+
+addHook("PlayerThink", function(p)
+	if p and p.valid and p.soaptable and (p.soaptable.tokenhappytime or 0) > 0 then
+		p.soaptable.tokenhappytime = $ - 1
+	end
+end)
