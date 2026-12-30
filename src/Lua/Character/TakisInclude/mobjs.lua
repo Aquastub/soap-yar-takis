@@ -1052,3 +1052,58 @@ addHook("MobjThinker", function(ai)
 		P_RemoveMobj(ai)
 	end
 end, MT_TAKIS_AFTERIMAGE)
+
+
+-- Original Takis bumper gimmick, adapted to the shared Soap player table.
+SafeFreeslot("S_TAKIS_BUMPERLMAO", "MT_TAKIS_BUMPERLMAO")
+states[S_TAKIS_BUMPERLMAO] = {
+	sprite = SPR_TMIS,
+	frame = G|FF_FULLBRIGHT,
+	tics = -1,
+}
+mobjinfo[MT_TAKIS_BUMPERLMAO] = {
+	doomednum = -1,
+	spawnstate = S_TAKIS_BUMPERLMAO,
+	painstate = S_TAKIS_BUMPERLMAO,
+	spawnhealth = 4,
+	damage = 1,
+	activesound = sfx_s3k96,
+	height = 32*FU,
+	radius = 45*FU,
+	speed = 128*FU,
+	flags = MF_SPECIAL|MF_SLIDEME,
+	mass = 100,
+}
+
+addHook("TouchSpecial", function(drop, me)
+	if not (drop and drop.valid and me and me.valid) then return end
+	if me.eflags & MFE_SPRUNG then return true end
+	if not me.player or not me.player.soaptable then return true end
+	if drop.health <= 0 or me.health <= 0 then return true end
+	local p = me.player
+	local soap = p.soaptable
+	local strength = 140
+	P_Thrust(drop, R_PointToAngle2(drop.x, drop.y, me.x, me.y), strength*me.scale)
+	local speed = FixedHypot(drop.momx, drop.momy) + FixedHypot(me.momx, me.momy)
+	drop.health = $-1
+	if drop.health == 3 then drop.color = SKINCOLOR_LIME
+	elseif drop.health == 2 then drop.color = SKINCOLOR_GOLD
+	elseif drop.health == 1 then drop.color = SKINCOLOR_CRIMSON end
+	S_StartSound(me, sfx_s3k96)
+	if p.inkart and me.tracer and me.tracer.valid
+		P_Thrust(me.tracer, R_PointToAngle2(me.x, me.y, drop.x, drop.y), -speed)
+	end
+	P_Thrust(me, R_PointToAngle2(me.x, me.y, drop.x, drop.y), -speed)
+	P_InstaThrust(drop, R_PointToAngle2(me.x, me.y, drop.x, drop.y), speed/2)
+	me.momz = -me.momz
+	me.eflags = $|MFE_SPRUNG
+	drop.flags = drop.info.flags
+	if drop.health == 0 then P_RemoveMobj(drop) end
+	return true
+end, MT_TAKIS_BUMPERLMAO)
+
+addHook("MobjMoveBlocked", function(drop)
+	if not (drop and drop.valid) then return end
+	drop.momx = -drop.momx
+	drop.momy = -drop.momy
+end, MT_TAKIS_BUMPERLMAO)
