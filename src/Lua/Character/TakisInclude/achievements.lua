@@ -1,0 +1,69 @@
+-- Original Takis achievement identifiers and metadata.
+-- Awards are kept in SoapYAR's shared player table; disk persistence and
+-- the legacy trophy/HUD presentation are handled in a later parity pass.
+
+local names = {
+	"COMBO", "BANANA", "RAKIS", "PARTYPOOPER", "TAKISFEST", "HOMERUN",
+	"JUMPSCARE", "CLUTCHSPAM", "COMBOALMOST", "BOOMSTICK", "BOWLINGBALL",
+	"FIREASS", "PANCAKE", "METALSIGMA", "SPIRIT", "BRAKMAN",
+	"OFFICER", "RIPANDTEAR", "PACIFIST", "VERYLAME", "SPECKI", "STRIKE",
+}
+local info = {
+	{"Ultimate Combo", "Get a high combo without dropping it.", 0},
+	{"Banana Man", "Slip on Soap's banana.", 0},
+	{"Alter Ego", "Meet Rakis or use the Salmon color.", 0},
+	{"Party Pooper", "Hurt someone doing a partner taunt.", 1},
+	{"Takis Fest", "Have six or more Takis in a server.", 1},
+	{"MLB MVP", "Hit someone with the Homerun bat.", 1},
+	{"That Didn't Scare Me!", "Get jumpscared.", 0},
+	{"Amateur Clutcher", "Repeatedly mistime the clutch.", 0},
+	{"Almost Had It..!", "Start a combo just after losing a high one.", 0},
+	{"Behold, My Boomstick!", "Acquire the shotgun.", 0},
+	{"Let's Go Bowling!", "Turn into the ball transformation.", 0},
+	{"Wood-Fired Takis", "Turn into the Fireass transformation.", 0},
+	{"Batter Up!", "Turn into the pancake transformation.", 0},
+	{"SILVER SIGMA", "Turn into the metallic Takis transformation.", 0},
+	{"Spirits Get!", "Retrieve all the lost spirits.", 0},
+	{"Tougher Than the Rest!", "Deal the finishing blow to Brak Eggman.", 2},
+	{"That's the One, Officer!", "Get hit over 100 times.", 4},
+	{"Rip and Tear", "Use the Chaingun Shotgun.", 4},
+	{"Pacifist", "Clear a level without getting a combo.", 2},
+	{"Very Lame...", "Get a Very on your combo.", 0},
+	{"Better in Black", "Switch to Carbon with Specki loaded.", 1},
+	{"Strike!", "Complete the original strike challenge.", 0},
+}
+rawset(_G, "NUMACHIEVEMENTS", #names)
+rawset(_G, "AF_SECRET", 4)
+rawset(_G, "AF_MP", 1)
+rawset(_G, "AF_SP", 2)
+rawset(_G, "TAKIS_ACHIEVEMENTINFO", {})
+for i, name in ipairs(names)
+	local bit = 1 << (i-1)
+	rawset(_G, "ACHIEVEMENT_"..name, bit)
+	local row = info[i]
+	TAKIS_ACHIEVEMENTINFO[bit] = {
+		name = row[1],
+		text = row[2],
+		flags = row[3],
+	}
+end
+
+rawset(_G, "TakisAwardAchievement", function(p, achievement)
+	if not (p and p.valid and p.soaptable) then return false end
+	local data = TAKIS_ACHIEVEMENTINFO[achievement]
+	if not data then return false end
+	if p.bot or p.spectator or modeattacking then return false end
+	if (data.flags & AF_MP) and not (netgame or multiplayer) then return false end
+	if (data.flags & AF_SP) and (netgame or multiplayer) then return false end
+	if p.quittime then return false end
+
+	local soap = p.soaptable
+	soap.achievements = soap.achievements or 0
+	if soap.achievements & achievement then return false end
+	soap.achievements = $|achievement
+	if p == consoleplayer then
+		CONS_Printf(p, "\\x82Achievement unlocked: \\x83"..data.name)
+	end
+	S_StartSound(nil, sfx_itemup, p)
+	return true
+end)
