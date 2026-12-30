@@ -102,6 +102,13 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	soap.achievements = $|achievement
 	soap.achievementQueue = soap.achievementQueue or {}
 	table.insert(soap.achievementQueue, {bit = achievement, tics = 5*TR})
+	local trophy = P_SpawnMobjFromMobj(p.mo, 0, 0, 0, MT_RAY)
+	if trophy and trophy.valid
+		trophy.state = S_TAKIS_TROPHY
+		trophy.tracer = p.mo
+		P_MoveOrigin(trophy, p.mo.x, p.mo.y, p.mo.z + p.mo.height)
+	end
+	if TakisSpawnConfetti then TakisSpawnConfetti(p.mo) end
 	if p == consoleplayer then
 		CONS_Printf(p, "\\x82Achievement unlocked: \\x83"..data.name)
 		TakisSaveAchievements(p)
