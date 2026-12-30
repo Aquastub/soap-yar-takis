@@ -107,6 +107,7 @@ rawset(_G, "Soap_InitTable", function(p)
 		
 		noability = 0,
 		heartcards = TAKIS_MAX_HEARTCARDS,
+		achievements = 0,
 		
 		-- booleans
 		onGround = false,
