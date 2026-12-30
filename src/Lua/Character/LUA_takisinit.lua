@@ -33,6 +33,7 @@ rawset(_G, "CLUTCH_BAD", 7)
 local includes = {
 	"legacy.lua",
 	"sounds.lua",
+	"achievements.lua",
 	"player.lua",
 	"mobjs.lua",
 }
