@@ -99,3 +99,9 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Added optional pink sparkle particles when the engine provides the original sparkle object.
 - Restored the floor-impact bounce and landing sound, with a guard for builds where that sound is unavailable.
 - Pickup healing remains limited to the shared heart-card health counter. Original combo rewards and map-item respawn policy still require integration with target-native combo and item-respawn systems.
+
+
+### Heart-card mapthing initialization
+
+- Preserved mapthing-origin tracking and the original ambush option behavior: ambush cards remain suspended, while ordinary map-placed cards retain gravity.
+- Kept the collectible's DoomEd number unset for now. The original number is not declared in the heart-card object module itself, and assigning an unverified number could collide with another map object. A verified map-editor ID and respawn behavior are still pending.
