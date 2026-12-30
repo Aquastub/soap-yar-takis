@@ -708,6 +708,17 @@ mobjinfo[MT_TAKIS_FETTI] = {
 }
 
 
+-- Shared afterimage actor used by the original Takis visual helpers.
+-- The caller supplies the copied player sprite/frame/color and lifetime.
+SafeFreeslot("MT_TAKIS_AFTERIMAGE")
+mobjinfo[MT_TAKIS_AFTERIMAGE] = {
+	doomednum = -1,
+	spawnstate = S_PLAY_WAIT,
+	radius = 12*FU,
+	height = 10*FU,
+	flags = MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOGRAVITY|MF_NOBLOCKMAP,
+}
+
 -- Original Takis metal detector. The static frame is assembled from ray
 -- sprites so it remains a 3D object without adding collision to its panels.
 SafeFreeslot("SPR_MTLD", "S_TAKIS_METALDETECTOR", "MT_TAKIS_METALDETECTOR")
