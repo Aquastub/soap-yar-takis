@@ -200,3 +200,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Afterimages
 - Added a short-lived Takis afterimage actor with copied sprite, color, scale, frame, offsets, and pitch/roll presentation.
 - Connected it to the existing clutch/afterimage movement flag, spawning at a limited rate with a small per-player cap and fade-out.
+
+
+### Bumper gimmick
+- Added the original Takis bumper object, with four-hit durability, progressive damage colors, player rebound, and wall-bounce response.
+- The source's kart-specific and custom slope helper calls were omitted because those systems are not present in the target; the core bumper interaction is retained.
