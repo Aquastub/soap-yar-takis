@@ -105,3 +105,11 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 
 - Preserved mapthing-origin tracking and the original ambush option behavior: ambush cards remain suspended, while ordinary map-placed cards retain gravity.
 - Kept the collectible's DoomEd number unset for now. The original number is not declared in the heart-card object module itself, and assigning an unverified number could collide with another map object. A verified map-editor ID and respawn behavior are still pending.
+
+
+### Crate foundation
+
+- Imported the original heart-crate, small-crate, and big-crate sprite patches.
+- Added the original crate family with the verified source map-editor IDs (7003, 7005, and 7006), health, dimensions, and solid/shootable behavior.
+- Added a safe crate break state and heart-crate healing for Takis using the target's shared heart-card health helper.
+- The original camera-culled 3D crate shell, full gib burst, quake, and multiplayer respawn behavior are not yet ported; those depend on legacy camera/effect helpers and will be adapted separately.
