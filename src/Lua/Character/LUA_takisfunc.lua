@@ -1177,3 +1177,17 @@ function TakisCreateAfterimage(p, me)
 	soap.afterimagecount = (soap.afterimagecount or 0) + 1
 	return ai
 end
+
+
+-- Spawn the short-lived subtractive Broly Ki effect on a player.
+function TakisSpawnBrolyKi(p, me)
+	if not (p and p.valid and me and me.valid and me.health) then return end
+	local ki = P_SpawnMobj(me.x, me.y, me.z - me.height/2, MT_TAKIS_BROLYKI)
+	if not (ki and ki.valid) then return end
+	ki.target = me
+	ki.color = me.color
+	ki.scale = me.scale
+	ki.destscale = me.scale*32
+	ki.takis_age = 0
+	return ki
+end
