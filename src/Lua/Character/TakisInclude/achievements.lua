@@ -41,9 +41,19 @@ for i, name in ipairs(names)
 	local bit = 1 << (i-1)
 	rawset(_G, "ACHIEVEMENT_"..name, bit)
 	local row = info[i]
+	local icons = {
+		"ACH_COMBO", "ACH_BANANA", "ACH_RAKIS", "ACH_PARTYPOOPER",
+		"ACH_TAKISFEST", "ACH_HOMERUN", "ACH_JUMPSCARE", "ACH_CLUTCHSPAM",
+		"ACH_ALMOST", "ACH_BOOMSTICK", "ACH_BOWLING", "ACH_FIREASS",
+		"ACH_BATTERUP", "ACH_METALSIGMA", "ACH_SPIRITS", "ACH_BRAKMAN",
+		"ACH_OFFICER", "ACH_OFFICER", "ACH_OFFICER", "ACH_OFFICER",
+		"ACH_OFFICER", "ACH_INVALID",
+	}
 	TAKIS_ACHIEVEMENTINFO[bit] = {
 		name = row[1],
 		text = row[2],
+		icon = icons[i],
+		scale = FU/4,
 		flags = row[3],
 	}
 end
