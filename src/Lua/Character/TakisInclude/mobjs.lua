@@ -1198,19 +1198,23 @@ end
 
 local function TakisSPB_FindTarget(spb)
 	-- The original used the kart scoreboard's rank order. SoapYAR has no
-	-- equivalent scoreboard, so select the living non-owner with the highest
-	-- score; ties retain the first player encountered.
-	local best, bestscore
+	-- equivalent scoreboard, so select the living player with the highest
+	-- score; prefer opponents, but allow the owner as a single-player fallback.
+	local best, bestscore, fallback, fallbackscore
 	for p in players.iterate do
 		local mo = p.mo
-		if TakisSPB_TargetValid(mo, spb.takis_owner) then
+		if TakisSPB_TargetValid(mo, nil) then
 			local score = p.score or 0
-			if best == nil or score > bestscore then
+			if p == spb.takis_owner then
+				if fallback == nil or score > fallbackscore
+					fallback, fallbackscore = mo, score
+				end
+			elseif best == nil or score > bestscore then
 				best, bestscore = mo, score
 			end
 		end
 	end
-	return best
+	return best or fallback
 end
 
 addHook("MobjSpawn", function(spb)
