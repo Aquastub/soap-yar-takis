@@ -75,3 +75,5 @@ This is an initial playable slice, not feature parity: the original 10/13-pellet
 - Added a detached weapon breakaway/ragdoll state and lifetime handling.
 
 Still outstanding: original enemy/player gib and boss explosion presentation, original hitscan trail/ghost effects, full transformation lifecycle and forced-mode semantics, and runtime verification. The target port deliberately uses simpler impact damage rather than importing the original's helper-heavy combat effects, which are not present in SoapYAR.
+
+- Added an additive, randomly tinted projectile trail using short-lived ghost sprites.
