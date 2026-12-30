@@ -18,7 +18,8 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 - [x] Audit source-only gameplay systems and map each to the current Takis/SoapYar API.
 - [x] Stage 1: add guarded original Takis compatibility constants, transformation IDs, hurt-message IDs, and combo-rank progression in `src/Lua/Character/TakisInclude/legacy.lua`; load it before the Takis include modules.
 - [x] Stage 2 foundation: restore the original Takis no-ability flags (`WAVEDASH`, `SHOTGUN`, `SHIELD`, `TRANSFO`), the `MOBILETAUNT` alias, and the original `NOABIL_SPIN` / `NOABIL_ALL` composites. Restore original taunt distance and taunt flag constants.
-- [ ] Stage 2 gameplay: port unique movement, transformation, combat, item, boss, and event behavior into the current Takis modules.
+- [x] Stage 2 asset preparation: import the original shotgun character sprites, projectile sprites, monitor sprites, HUD patch, and three shotgun sound effects into the target PK3 source tree.
+- [ ] Stage 2 gameplay: port the shotgun transformation, weapon projectile collision/death behavior, dropped weapon pickup, monitor/box handling, and supporting helper dependencies into the current Takis modules.
 - [ ] Port achievements and save/config behavior using SoapYar's client-save conventions.
 - [ ] Port taunts and taunt interactions through `SoapTaunt_AddTaunt` and the current taunt wheel.
 - [ ] Port HUD, combo, boss title, and menu features using the current HUD/MenuLib interfaces.
@@ -38,3 +39,16 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 - Destination tree: 1,600 tracked files.
 - Destination already has separate Soap and Takis character implementations, shared hook infrastructure, a shared taunt wheel, and a PK3 build workflow.
 - The original source has a separate legacy loader and a larger collection of standalone graphics/audio/map assets. A direct file copy is not a safe port.
+
+
+### Shotgun asset import
+
+Imported from the original project into the target build tree:
+
+- `src/Sprites/Shotgun/` (weapon sprites)
+- `src/Sprites/Shotgun/Shot/` (projectile sprites)
+- `src/Sprites/Shotgun Monitor/` (monitor sprites)
+- `src/Sounds/Shotgun/` (three sound effects)
+- `src/Graphics/TA_SHOTGUNSH.lmp` (shotgun HUD patch)
+
+These assets are staged only; the original shotgun Lua implementation is not enabled yet. Its hooks call legacy helpers and object definitions that must be ported or adapted before loading it safely.
