@@ -1066,6 +1066,31 @@ end, MT_TAKIS_AFTERIMAGE)
 
 
 -- Original Takis bumper gimmick, adapted to the shared Soap player table.
+SafeFreeslot("SPR_PGLR", "S_TAKIS_PONGLER", "MT_TAKIS_PONGLER")
+states[S_TAKIS_PONGLER] = {sprite = SPR_PGLR, frame = A, tics = 3*TR/2}
+mobjinfo[MT_TAKIS_PONGLER] = {doomednum = -1, spawnstate = S_TAKIS_PONGLER, spawnhealth = 1, height = 6*FU, radius = 6*FU, flags = MF_NOCLIP|MF_NOGRAVITY|MF_NOCLIPHEIGHT}
+
+addHook("MobjThinker", function(pong)
+	if not (pong and pong.valid) then return end
+	local age = (states[S_TAKIS_PONGLER].tics + 1) - pong.tics
+	pong.spritexoffset = sin(FixedAngle(5*FU*age))*12
+	if age <= 10
+		pong.scalespeed = (pong.scalespeed or 0)
+		if pong.scalespeed == 0 then pong.scalespeed = FU/20 end
+		pong.scalespeed = $*6/5
+		if age <= 8 then pong.frame = (pong.frame & FF_FRAMEMASK)|FF_TRANS50 end
+		pong.flags2 = $|MF2_DONTDRAW
+	elseif age >= (states[S_TAKIS_PONGLER].tics + 1) - 9
+		pong.destscale = 0
+		if pong.scalespeed == 0 then pong.scalespeed = FU/20 end
+		pong.scalespeed = $*6/5
+	else
+		pong.frame = pong.frame & FF_FRAMEMASK
+		pong.destscale = 0
+		pong.scalespeed = 0
+	end
+end, MT_TAKIS_PONGLER)
+
 SafeFreeslot("S_TAKIS_BUMPERLMAO", "MT_TAKIS_BUMPERLMAO")
 states[S_TAKIS_BUMPERLMAO] = {
 	sprite = SPR_TMIS,
@@ -1403,7 +1428,7 @@ end, MT_EGGCAPSULE)
 -- separate per-player activation records so a post can refill hearts and
 -- extend a combo independently.
 addHook("MobjSpawn", function(post)
-	post.takis_activators = {cards = {}, combo = {}}
+	post.takis_activators = {cards = {}, combo = {}, first = {}}
 end, MT_STARPOST)
 
 addHook("TouchSpecial", function(post, touch)
@@ -1412,7 +1437,7 @@ addHook("TouchSpecial", function(post, touch)
 	if not (p.valid and p.soaptable and touch.skin == TAKIS_SKIN) then return end
 	if (p.starpostnum or 0) < (post.health or 0) then return end
 	if not post.takis_activators then
-		post.takis_activators = {cards = {}, combo = {}}
+		post.takis_activators = {cards = {}, combo = {}, first = {}}
 	end
 	local soap = p.soaptable
 	local activators = post.takis_activators
@@ -1421,6 +1446,14 @@ addHook("TouchSpecial", function(post, touch)
 		TakisHealPlayer(p, touch, soap, 2)
 		soap.tokenhappytime = 3*TR/2
 		if sfx_takhel then S_StartSound(post, sfx_takhel, p) end
+	end
+	if not activators.first[touch] and not circuitmap then
+		activators.first[touch] = true
+		if TakisSpawnPongler then
+			local angle = R_PointToAngle2(touch.x, touch.y, post.x, post.y)
+			TakisSpawnPongler(post, angle)
+		end
+		if sfx_ponglr then S_StartSound(post, sfx_ponglr, p) end
 	end
 	local clutch = soap.clutch
 	if not activators.combo[touch] and clutch and (clutch.combotime or 0) > 0 then
