@@ -74,3 +74,8 @@ sfxinfo[sfx_shgnk].caption = "Detransfo"
 -- Original Takis crate break sound (DSTAKCBK.ogg in src/Sounds/Crates).
 SafeFreeslot("sfx_takcbk")
 sfxinfo[sfx_takcbk].caption = "Crate break"
+
+
+-- Original achievement unlock sound (DSACHERN.ogg).
+SafeFreeslot("sfx_achern")
+sfxinfo[sfx_achern].caption = "Achievement unlocked"
