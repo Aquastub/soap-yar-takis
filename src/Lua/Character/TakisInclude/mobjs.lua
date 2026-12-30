@@ -313,8 +313,23 @@ for mt, cfg in pairs(crate3dframes) do
 	addHook("MobjRemoved", Takis_RemoveCratePlanes, mt)
 	addHook("MobjDeath", function(crate)
 		Takis_RemoveCratePlanes(crate)
+		-- Eight original paper-sprite fragments using non-solid ray objects.
+		for i = 1, 8 do
+			local gib = P_SpawnMobj(crate.x, crate.y, crate.z + crate.height/2, MT_RAY)
+			if gib and gib.valid then
+				gib.sprite = SPR_HTCD
+				gib.frame = (L + i - 1)|FF_PAPERSPRITE
+				gib.flags = MF_NOBLOCKMAP|MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOCLIPTHING|MF_NOGRAVITY
+				gib.fuse = 20*TR
+				gib.scale = crate.scale
+				gib.momx = P_RandomRange(-6, 6)*FU
+				gib.momy = P_RandomRange(-6, 6)*FU
+				P_SetObjectMomZ(gib, P_RandomRange(2, 7)*FU)
+				gib.angle = P_RandomRange(0, 359)*ANG1
+			end
+		end
 	end, mt)
-end)
+end
 
 -- Original Takis shotgun object definitions. Gameplay hooks are ported separately.
 SafeFreeslot("SPR_SHGN", "SPR_TVSG")
