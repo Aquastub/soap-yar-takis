@@ -706,3 +706,130 @@ mobjinfo[MT_TAKIS_FETTI] = {
 	speed = 2*FU,
 	mass = FU,
 }
+
+
+-- Original Takis metal detector. The static frame is assembled from ray
+-- sprites so it remains a 3D object without adding collision to its panels.
+SafeFreeslot("SPR_MTLD", "S_TAKIS_METALDETECTOR", "MT_TAKIS_METALDETECTOR")
+states[S_TAKIS_METALDETECTOR] = {
+	sprite = SPR_MTLD,
+	frame = C,
+	tics = -1,
+	nextstate = S_TAKIS_METALDETECTOR,
+}
+mobjinfo[MT_TAKIS_METALDETECTOR] = {
+	doomednum = 7004,
+	spawnstate = S_TAKIS_METALDETECTOR,
+	deathstate = S_TAKIS_METALDETECTOR,
+	spawnhealth = 1000,
+	activesound = sfx_gbeep,
+	height = 140*FU,
+	radius = 32*FU,
+	flags = MF_SLIDEME|MF_SPECIAL|MF_NOGRAVITY,
+}
+
+local function Takis_RemoveDetectorParts(door)
+	if not (door and door.valid) then return end
+	if door.detectorparts
+		for i,part in ipairs(door.detectorparts)
+			if part and part.valid then P_RemoveMobj(part) end
+		end
+	end
+	door.detectorparts = nil
+	door.made3d = false
+	door.flags2 = $ &~MF2_DONTDRAW
+end
+
+local function Takis_DetectorPart(door, frame, angle, distance, zoff, renderflag, height, floor)
+	local part = P_SpawnMobjFromMobj(door,
+		P_ReturnThrustX(nil, angle, distance),
+		P_ReturnThrustY(nil, angle, distance),
+		zoff, MT_RAY)
+	if not (part and part.valid) then return nil end
+	part.sprite = SPR_MTLD
+	part.frame = frame
+	part.tics, part.fuse = -1, -1
+	part.flags = TAKIS_3D_FLAGS|MF_NOTHINK
+	part.renderflags = $|renderflag|RF_NOSPLATBILLBOARD
+	part.angle = angle
+	part.height = height or 0
+	part.radius = 0
+	part.scale = door.scale
+	if floor then part.renderflags = $|RF_FLOORSPRITE end
+	return part
+end
+
+local function Takis_BuildDetector(door)
+	if door.made3d then return end
+	local parts = {}
+	door.detectorparts = parts
+	local flip = P_MobjFlip(door)
+	local bottom = (flip == 1) and 0 or door.height
+	local top = (flip == 1) and door.height or 0
+	local baseangle = door.angle
+
+	-- Ceiling and floor plates.
+	parts[#parts+1] = Takis_DetectorPart(door, A, baseangle, 0, bottom, RF_FLOORSPRITE, 0, true)
+	parts[#parts+1] = Takis_DetectorPart(door, B, baseangle, 0, top, RF_FLOORSPRITE, 0, true)
+
+	-- Four portal sides, with the original detector's frame/side textures.
+	for i = 0, 3
+		local angle = baseangle + FixedAngle(i*90*FU)
+		parts[#parts+1] = Takis_DetectorPart(door, C, angle, 30*FU, 0, RF_PAPERSPRITE, 140*FU)
+	end
+	-- Outer support posts and the front warning plate.
+	for i = 0, 3
+		local angle = baseangle + FixedAngle(i*90*FU)
+		parts[#parts+1] = Takis_DetectorPart(door, D, angle, 32*FU, 0, RF_PAPERSPRITE, 110*FU)
+	end
+	parts[#parts+1] = Takis_DetectorPart(door, E, baseangle+ANGLE_90, 27*FU, 0, RF_FLOORSPRITE, 0, true)
+	parts[#parts+1] = Takis_DetectorPart(door, G, baseangle+ANGLE_90, 0, 0, RF_PAPERSPRITE, 140*FU)
+	parts[#parts+1] = Takis_DetectorPart(door, H, baseangle, 0, top, RF_PAPERSPRITE, 16*FU)
+	parts[#parts+1] = Takis_DetectorPart(door, I, baseangle, 0, top, RF_PAPERSPRITE, 16*FU)
+	door.alarmindex = #parts
+	door.made3d = true
+	door.flags2 = $|MF2_DONTDRAW
+end
+
+addHook("MobjThinker", function(door)
+	if not (door and door.valid) then return end
+	if not door.made3d then Takis_BuildDetector(door) end
+	if door.flashing and door.flashing > 0
+		door.flashing = $-1
+		local alarm = door.detectorparts and door.detectorparts[door.alarmindex]
+		if alarm and alarm.valid
+			alarm.frame = (door.flashing & 1) and H or I
+		end
+	end
+end, MT_TAKIS_METALDETECTOR)
+
+addHook("MobjRemoved", function(door)
+	if not (door and door.valid) then return end
+	Takis_RemoveDetectorParts(door)
+end, MT_TAKIS_METALDETECTOR)
+
+addHook("TouchSpecial", function(door, mo)
+	if not (door and door.valid and mo and mo.valid and mo.player and mo.player.valid) then return true end
+	local p = mo.player
+	local soap = p.soaptable
+	if not soap then return true end
+	if mo.takisdetectorcooldown and leveltime < mo.takisdetectorcooldown then return true end
+
+	local hasmetal = (soap.transfo & TRANSFO_SHOTGUN) ~= 0
+	if p.charflags & SF_MACHINE then hasmetal = true end
+	if p.mm and p.mm.weapon and not p.mm.weapon.hidden
+	and p.mm.weapon.mobj and p.mm.weapon.mobj.valid
+		hasmetal = true
+	end
+	if not hasmetal then return true end
+
+	S_StartSound(door, door.info.activesound or sfx_gbeep)
+	if soap.shotgunned and Takis_DeShotgunify
+		Takis_DeShotgunify(p)
+	end
+	-- Other metal-bearing forms are stopped by the alarm but are not
+	-- forcibly rewritten; the original metal form is managed elsewhere.
+	mo.takisdetectorcooldown = leveltime + 3
+	door.flashing = 10
+	return true
+end, MT_TAKIS_METALDETECTOR)
