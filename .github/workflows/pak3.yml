@@ -20,7 +20,9 @@ jobs:
         printf "local commit_sha = \"${{ github.sha }}\"\n\nreturn commit_sha:sub(1,12)" > src/Lua/Vars/compver.lua
 
     - name: Make date
-      run: echo "BUILD_DATE=$(git rev-parse --abbrev-ref HEAD)-$(date +%Y-%m-%d)" >> $GITHUB_ENV
+      run: |
+        BRANCH_NAME="${GITHUB_REF_NAME//\//-}"
+        echo "BUILD_DATE=${BRANCH_NAME}-$(date +%Y-%m-%d)" >> "$GITHUB_ENV"
 
     - name: Update date
       run: |
