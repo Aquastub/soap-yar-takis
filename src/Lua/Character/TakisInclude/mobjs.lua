@@ -67,7 +67,8 @@ states[S_TAKIS_HEARTCARD_SPIN] = {
 	tics = -1,
 }
 mobjinfo[MT_TAKIS_HEARTCARD] = {
-	doomednum = -1,
+	-- Preserve the original map-editor placement number.
+	doomednum = 7002,
 	spawnstate = S_TAKIS_HEARTCARD_SPIN,
 	spawnhealth = 1000,
 	height = 50*FU,
@@ -87,7 +88,14 @@ addHook("MapThingSpawn", function(card, mt)
 	if not (card and card.valid) then return end
 	card.spawnedfrommt = true
 	card.cardhadambush = (mt.options & MTF_AMBUSH) ~= 0
-	if card.cardhadambush then card.flags = $|MF_NOGRAVITY end
+	if card.cardhadambush then
+		card.flags = $|MF_NOGRAVITY
+	else
+		card.flags = $ &~MF_NOGRAVITY
+	end
+	-- Map-placed cards do not use the temporary-spawn fuse.
+	card.timealive = 0
+	card.lastmomz = 0
 end, MT_TAKIS_HEARTCARD)
 
 addHook("MobjThinker", function(card)
