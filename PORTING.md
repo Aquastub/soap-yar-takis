@@ -150,3 +150,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Saves immediately after a local achievement unlock; remote players' progress is not written to the local file.
 - File I/O is guarded so environments without `io.openlocal` continue to run without persistence rather than failing.
 - Full trophy/HUD presentation and online broadcast are still outstanding.
+
+
+- Added original achievement icon patch identifiers and scale metadata to the registry.
+- Added multiplayer achievement announcements and notification sounds when an achievement is awarded.
+- The icon patch assets themselves and the full animated achievement HUD/trophy effect are not yet imported.
