@@ -990,6 +990,12 @@ addHook("MobjDeath", function(target, inflictor, source)
 	if source.skin ~= TAKIS_SKIN then return end
 	local soap = p.soaptable
 	if not soap then return end
+	-- The original event also extends an active combo when the Fire Flower
+	-- itself is defeated by Takis, independently of the healing reward.
+	if soap.clutch and soap.clutch.combotime and soap.clutch.combotime > 0
+		soap.clutch.combo = (soap.clutch.combo or 0) + 1
+		soap.clutch.combotime = max(soap.clutch.combotime, 2*TR)
+	end
 	if p.powers[pw_shield] & SH_FIREFLOWER
 	and soap.heartcards ~= TAKIS_MAX_HEARTCARDS
 		TakisHealPlayer(p, source, soap, 1, 1)
