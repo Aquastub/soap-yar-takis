@@ -123,6 +123,24 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 end)
 
 
+-- The original Takis Fest achievement is awarded when at least six
+-- Takis players are present in a multiplayer server.
+addHook("PlayerThink", function(p)
+	if not (p and p.valid and p.soaptable and p.mo and p.mo.valid) then return end
+	if p.mo.skin ~= TAKIS_SKIN or not (netgame or multiplayer) then return end
+	local count = 0
+	for other in players.iterate
+		if other and other.valid and not other.spectator
+		and other.mo and other.mo.valid and other.mo.skin == TAKIS_SKIN
+			count = $+1
+		end
+	end
+	if count >= 6 and TakisAwardAchievement then
+		TakisAwardAchievement(p, ACHIEVEMENT_TAKISFEST)
+	end
+end)
+
+
 -- Compact per-player unlock banner. The original Steam-style HUD is being
 -- adapted to the target HUD rather than copying its old global state.
 addHook("HUD", function(v, p)
