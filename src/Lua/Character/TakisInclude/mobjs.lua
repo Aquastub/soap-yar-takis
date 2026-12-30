@@ -1045,11 +1045,16 @@ addHook("MobjThinker", function(ai)
 	ai.pitch = ai.takis_pitch or 0
 	ai.roll = ai.takis_roll or 0
 	if ai.timealive > 5
-		local p = ai.target.player
-		if p and p.soaptable
-			p.soaptable.afterimagecount = max(0, (p.soaptable.afterimagecount or 1) - 1)
-		end
 		P_RemoveMobj(ai)
+	end
+end, MT_TAKIS_AFTERIMAGE)
+
+addHook("MobjRemoved", function(ai)
+	if ai.takis_countreleased then return end
+	ai.takis_countreleased = true
+	local p = (ai.target and ai.target.valid) and ai.target.player or nil
+	if p and p.soaptable
+		p.soaptable.afterimagecount = max(0, (p.soaptable.afterimagecount or 1) - 1)
 	end
 end, MT_TAKIS_AFTERIMAGE)
 
