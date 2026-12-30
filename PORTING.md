@@ -20,7 +20,8 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 - [x] Stage 2 foundation: restore the original Takis no-ability flags (`WAVEDASH`, `SHOTGUN`, `SHIELD`, `TRANSFO`), the `MOBILETAUNT` alias, and the original `NOABIL_SPIN` / `NOABIL_ALL` composites. Restore original taunt distance and taunt flag constants.
 - [x] Stage 2 asset preparation: import the original shotgun character sprites, projectile sprites, monitor sprites, HUD patch, and three shotgun sound effects into the target PK3 source tree.
 - [x] Stage 2 object groundwork: register the shotgun weapon/projectile and monitor/icon object types, states, sprite slots, and sound IDs in the target character include modules.
-- [ ] Stage 2 gameplay: port shotgun activation/transformation, firing input, projectile collision/death behavior, dropped weapon pickup, golden monitor behavior, and supporting helper dependencies into the current Takis modules.
+- [x] Stage 2 gameplay (first playable slice): add SoapYAR-native shotgun state, pickup activation, attached weapon model, five-pellet firing, cooldown, and missile projectile spawning.
+- [ ] Stage 2 gameplay follow-up: port the original full spread/chaingun behavior, projectile hit effects and boss/player handling, dropped weapon physics, forced/golden monitor mapthing variants, and transformation cleanup/visuals.
 - [ ] Port achievements and save/config behavior using SoapYar's client-save conventions.
 - [ ] Port taunts and taunt interactions through `SoapTaunt_AddTaunt` and the current taunt wheel.
 - [ ] Port HUD, combo, boss title, and menu features using the current HUD/MenuLib interfaces.
@@ -58,3 +59,10 @@ These assets are staged only; the original shotgun Lua implementation is not ena
 ### Shotgun object registration
 
 The target now registers the original shotgun sprite slots, weapon and projectile mobjs, the standard shotgun monitor/icon state chain, and the three shotgun sound IDs. The monitor icon action creates a dropped shotgun pickup. These definitions are groundwork, not a complete playable port: the legacy activation/transformation and projectile collision hooks still depend on old Takis state fields and helper functions and remain deliberately unloaded until adapted to SoapYAR's shared `p.soaptable` architecture.
+
+
+### Shotgun gameplay slice
+
+The target's shared player table now carries shotgun state. Collecting a dropped shotgun as Takis activates the transformation; the weapon model follows the player; pressing the use input fires a five-projectile spread with a short cooldown and recoil. The firing input is gated by the shotgun no-ability flag and suppresses clutch/hammer activation while transformed. Projectiles use the target's missile object type and inherit the player's momentum.
+
+This is an initial playable slice, not feature parity: the original 10/13-pellet spread variants, chaingun mode, enemy/boss gib effects, player-vs-player rules, weapon ragdoll/drop behavior, golden monitor mapthing args, and full transformation exit/visual cleanup remain to be ported and tested. No successful engine build or in-game test has been confirmed yet.
