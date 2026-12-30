@@ -1026,3 +1026,29 @@ addHook("MobjDeath", function(mo, inflictor, source)
 		end
 	end
 end, MT_SPIKEBALL)
+
+
+addHook("MobjThinker", function(ai)
+	if not (ai and ai.valid) then return end
+	if not (ai.target and ai.target.valid)
+		P_RemoveMobj(ai)
+		return
+	end
+	ai.timealive = (ai.timealive or 0) + 1
+	local trans = ({[0]=0,[1]=FF_TRANS10,[2]=FF_TRANS20,[3]=FF_TRANS30,[4]=FF_TRANS40,[5]=FF_TRANS50})[min(ai.timealive,5)] or FF_TRANS50
+	ai.frame = (ai.takis_frame or ai.frame) &~FF_TRANSMASK | trans
+	ai.spritexoffset = ai.takis_spritexoffset or 0
+	ai.spriteyoffset = ai.takis_spriteyoffset or 0
+	ai.spritexscale = ai.takis_spritexscale or FU
+	ai.spriteyscale = ai.takis_spriteyscale or FU
+	ai.rollangle = ai.takis_rollangle or 0
+	ai.pitch = ai.takis_pitch or 0
+	ai.roll = ai.takis_roll or 0
+	if ai.timealive > 5
+		local p = ai.target.player
+		if p and p.soaptable
+			p.soaptable.afterimagecount = max(0, (p.soaptable.afterimagecount or 1) - 1)
+		end
+		P_RemoveMobj(ai)
+	end
+end, MT_TAKIS_AFTERIMAGE)
