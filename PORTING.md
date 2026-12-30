@@ -157,3 +157,7 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - The icon patch assets themselves and the full animated achievement HUD/trophy effect are not yet imported.
 
 - Connected the shotgun transformation to the original `ACHIEVEMENT_BOOMSTICK` award.
+
+- Imported 18 original achievement icon patch assets under `src/Graphics/Achievements`.
+- Added a compact per-player unlock banner using those icon patches; queued unlocks display sequentially.
+- The original 3D trophy/confetti actor remains unported.
