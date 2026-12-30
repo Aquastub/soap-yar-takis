@@ -1112,3 +1112,52 @@ addHook("MobjMoveBlocked", function(drop)
 	drop.momx = -drop.momx
 	drop.momy = -drop.momy
 end, MT_TAKIS_BUMPERLMAO)
+
+
+-- Broly Ki: subtractive aura/afterimage around a Takis player.
+SafeFreeslot("S_TAKIS_BROLYKI", "MT_TAKIS_BROLYKI")
+states[S_TAKIS_BROLYKI] = {
+	sprite = SPR_TMIS,
+	frame = S|FF_FULLBRIGHT,
+	tics = TR,
+	nextstate = S_TAKIS_BROLYKI,
+}
+mobjinfo[MT_TAKIS_BROLYKI] = {
+	doomednum = -1,
+	spawnstate = S_TAKIS_BROLYKI,
+	spawnhealth = 1000,
+	height = 80*FU,
+	radius = 40*FU,
+	flags = MF_NOBLOCKMAP|MF_NOCLIP|MF_NOCLIPTHING|MF_NOCLIPHEIGHT|MF_NOGRAVITY,
+	mass = 100,
+}
+addHook("MobjSpawn", function(ki)
+	ki.dispoffset = -5
+	ki.blendmode = AST_SUBTRACT
+	ki.takis_age = 0
+	ki.takis_lifetime = TR
+end, MT_TAKIS_BROLYKI)
+addHook("MobjThinker", function(ki)
+	local me = ki.target
+	if not (me and me.valid and me.health) then
+		P_RemoveMobj(ki)
+		return
+	end
+	ki.takis_age = $ + 1
+	ki.color = me.color
+	ki.blendmode = AST_SUBTRACT
+	P_MoveOrigin(ki, me.x, me.y, me.z - ki.height/2)
+	local life = ki.takis_lifetime or TR
+	local age = ki.takis_age
+	local scale = me.scale*32
+	if age < 8
+		scale = FixedMul(scale, FixedDiv(age*FU, 8*FU))
+	elseif age > life*2/3
+		local remain = max(0, life-age)
+		scale = FixedMul(scale, FixedDiv(remain*FU, max(1, life/3)*FU))
+	end
+	P_SetScale(ki, max(1, scale))
+	if age >= life then P_RemoveMobj(ki) end
+end, MT_TAKIS_BROLYKI)
+addHook("MobjDeath", function(ki) return true end, MT_TAKIS_BROLYKI)
+
