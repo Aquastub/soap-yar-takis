@@ -161,3 +161,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Imported 18 original achievement icon patch assets under `src/Graphics/Achievements`.
 - Added a compact per-player unlock banner using those icon patches; queued unlocks display sequentially.
 - The original 3D trophy/confetti actor remains unported.
+
+- Added the original Takis trophy pop-up effect and confetti burst using the imported `TKFT` sprite frames.
