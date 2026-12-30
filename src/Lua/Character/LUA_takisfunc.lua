@@ -1028,6 +1028,9 @@ rawset(_G, "Takis_Shotgunify", function(p, forceon)
 	if not soap or me.skin ~= TAKIS_SKIN or not me.health then return false end
 	if soap.noability & NOABIL_SHOTGUN then return false end
 	soap.shotgunned = true
+	if TakisAwardAchievement then
+		TakisAwardAchievement(p, ACHIEVEMENT_BOOMSTICK)
+	end
 	soap.shotgunforceon = (forceon == true)
 	soap.shotguncooldown = 0
 	soap.shotgunshots = 0
