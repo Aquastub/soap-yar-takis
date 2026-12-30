@@ -165,6 +165,82 @@ addHook("MobjDeath", function(card, inf, source)
 	return true
 end, MT_TAKIS_HEARTCARD)
 
+-- Original Takis crate family. Sprite patches are kept in Sprites/Crates.
+SafeFreeslot(
+	"S_TAKIS_HEARTCRATE", "S_TAKIS_CRATE", "S_TAKIS_BIGCRATE",
+	"S_TAKIS_CRATE_BREAK",
+	"MT_TAKIS_HEARTCRATE", "MT_TAKIS_CRATE", "MT_TAKIS_BIGCRATE"
+)
+states[S_TAKIS_HEARTCRATE] = {
+	sprite = SPR_HTCD,
+	frame = C,
+	tics = -1,
+}
+states[S_TAKIS_CRATE] = {
+	sprite = SPR_HTCD,
+	frame = I,
+	tics = -1,
+}
+states[S_TAKIS_BIGCRATE] = {
+	sprite = SPR_HTCD,
+	frame = F,
+	tics = -1,
+}
+states[S_TAKIS_CRATE_BREAK] = {
+	sprite = SPR_HTCD,
+	frame = C|FF_TRANS50,
+	tics = 1,
+	action = function(mo)
+		mo.flags2 = $|MF2_DONTDRAW
+		if mo.info and mo.info.deathsound
+			S_StartSound(mo, mo.info.deathsound)
+		end
+	end,
+	nextstate = S_NULL,
+}
+mobjinfo[MT_TAKIS_HEARTCRATE] = {
+	doomednum = 7003,
+	spawnstate = S_TAKIS_HEARTCRATE,
+	deathstate = S_TAKIS_CRATE_BREAK,
+	deathsound = sfx_pop,
+	spawnhealth = 1,
+	height = 64*FU,
+	radius = 32*FU,
+	flags = MF_SOLID|MF_SHOOTABLE|MF_RUNSPAWNFUNC,
+}
+mobjinfo[MT_TAKIS_CRATE] = {
+	doomednum = 7005,
+	spawnstate = S_TAKIS_CRATE,
+	deathstate = S_TAKIS_CRATE_BREAK,
+	deathsound = sfx_pop,
+	spawnhealth = 1,
+	height = 32*FU,
+	radius = 16*FU,
+	flags = MF_MONITOR|MF_SOLID|MF_SHOOTABLE|MF_NOGRAVITY,
+}
+mobjinfo[MT_TAKIS_BIGCRATE] = {
+	doomednum = 7006,
+	spawnstate = S_TAKIS_BIGCRATE,
+	deathstate = S_TAKIS_CRATE_BREAK,
+	deathsound = sfx_pop,
+	spawnhealth = 1,
+	height = 64*FU,
+	radius = 32*FU,
+	flags = MF_SOLID|MF_SHOOTABLE|MF_NOGRAVITY,
+}
+
+-- Heart crates restore one heart-card charge for Takis, if not already full.
+addHook("MobjDeath", function(crate, inflictor, source)
+	if not (source and source.valid and source.player and source.player.valid) then return end
+	if source.skin ~= TAKIS_SKIN then return end
+	local p = source.player
+	local soap = p.soaptable
+	if soap and soap.heartcards ~= TAKIS_MAX_HEARTCARDS
+		TakisHealPlayer(p, source, soap, 1, 1)
+		S_StartSound(source, sfx_takhel or sfx_itemup, p)
+	end
+end, MT_TAKIS_HEARTCRATE)
+
 -- Original Takis shotgun object definitions. Gameplay hooks are ported separately.
 SafeFreeslot("SPR_SHGN", "SPR_TVSG")
 SafeFreeslot("S_TAKIS_SHOTGUN", "S_TAKIS_GUNSHOT")
