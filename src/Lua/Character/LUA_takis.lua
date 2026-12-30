@@ -560,6 +560,9 @@ Takis_Hook.addHook("Takis_Thinker",function(p)
 	local washammering = hammer.down
 	local wasafterimaging = soap.afterimage
 	soap.afterimage = false
+	if wasafterimaging and (leveltime % 2 == 0)
+		TakisCreateAfterimage(p, me)
+	end
 	p.powers[pw_strong] = $ &~(STR_SPIKE)
 	me.soap_supervfx = soap.doSuperBuffs
 	
