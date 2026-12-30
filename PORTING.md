@@ -83,3 +83,11 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 
 - Added player-death cleanup for the shotgun transformation. The attached weapon is removed directly (without triggering the breakaway ragdoll path), and the shared player-table flags, cooldown, shot timer, and transformation bit are reset.
 - CI has passed for the previously pending golden-monitor, ragdoll, projectile-trail, and documentation commits. This confirms the package builds, not that the gameplay has been runtime-tested in SRB2.
+
+
+### Heart-card foundation
+
+- Imported the original heart-card sprite lumps and added the MT_TAKIS_HEARTCARD collectible with paper-sprite rendering, rotation, floor bobbing, and a lifetime for spawned cards.
+- Added a shared heartcards health value to SoapYAR's player table (maximum six) and a target-native TakisHealPlayer helper for one-point, full, and damage operations.
+- Takis can collect a heart card after its brief spawn grace period when not already at full heart-card health.
+- This is a first gameplay foundation, not full parity: original HUD animations, heart particle effects, combo reward behavior, and mapthing respawn rules still need porting. The imported sprite assets and Lua build have not yet been runtime-verified in-game.
