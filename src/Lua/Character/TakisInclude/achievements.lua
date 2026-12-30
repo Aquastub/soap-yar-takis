@@ -89,6 +89,9 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	local data = TAKIS_ACHIEVEMENTINFO[achievement]
 	if not data then return false end
 	if p.bot or p.spectator or modeattacking then return false end
+	-- Match the source's tutorial/no-ability exclusion without requiring its
+	-- optional globals to exist in every SoapYAR configuration.
+	if p.takis_noabil or rawget(_G, "TAKIS_TUTORIALSTAGE") then return false end
 	if (data.flags & AF_MP) and not (netgame or multiplayer) then return false end
 	if (data.flags & AF_SP) and (netgame or multiplayer) then return false end
 	if p.quittime then return false end
