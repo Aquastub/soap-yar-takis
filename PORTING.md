@@ -1,0 +1,32 @@
+# Original Takis Feature Port
+
+Target: `Aquastub/soap-yar-takis`
+Source: `Aquastub/The-Original------TakisTheFox-Recontinued`
+
+This port keeps SoapYar's loader, shared character tables, hook/event architecture, and Soap character intact. Original Takis behavior is to be migrated into the existing Takis implementation rather than loading the legacy mod wholesale.
+
+## Compatibility constraints
+
+- The source mod uses `p.takistable`; SoapYar uses `p.soaptable` for shared state.
+- The source loader is a root-level `init.lua` with a legacy numbered file tree. SoapYar loads files from `src/init.lua` in dependency order.
+- SoapYar's build packages only `src/` into the PK3.
+- Source and target asset trees are not path-compatible: source assets live at the archive root, while target assets are under `src/`.
+- Both projects define Takis behavior. Do not load the old thinkers alongside the new thinkers, as that would duplicate hooks and conflict over player state.
+
+## Port checklist
+
+- [ ] Audit source-only gameplay systems and map each to the current Takis/SoapYar API.
+- [ ] Port unique movement, transformation, combat, item, boss, and event behavior into the current Takis modules.
+- [ ] Port achievements and save/config behavior using SoapYar's client-save conventions.
+- [ ] Port taunts and taunt interactions through `SoapTaunt_AddTaunt` and the current taunt wheel.
+- [ ] Port HUD, combo, boss title, and menu features using the current HUD/MenuLib interfaces.
+- [ ] Import required graphics, sprites, sounds, music, flats, textures, maps, and skins into `src/`, preserving archive-relative paths expected by the Lua code.
+- [ ] Audit compatibility integrations (PTSR, ZE2, kart, NiGHTS, and other optional addons) and guard unavailable APIs.
+- [ ] Run the PK3 workflow and test character selection, single-player, multiplayer, bosses, maps, save/load, and optional integrations.
+
+## Initial audit
+
+- Source tree: 1,814 tracked files.
+- Destination tree: 1,600 tracked files.
+- Destination already has separate Soap and Takis character implementations, shared hook infrastructure, a shared taunt wheel, and a PK3 build workflow.
+- The original source has a separate legacy loader and a larger collection of standalone graphics/audio/map assets. A direct file copy is not a safe port.
