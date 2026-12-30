@@ -62,6 +62,9 @@ addHook("PlayerThink",function(p)
 	if not p.soaptable
 		Soap_InitTable(p)
 	end
+	if p == consoleplayer and not p.soaptable.achievementsLoaded
+		TakisLoadAchievements(p)
+	end
 	
 	if (p.realmo and p.realmo.valid)
 		local me = p.realmo
