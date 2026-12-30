@@ -1397,3 +1397,37 @@ addHook("MobjSpawn", function(drone)
 		drone.dispoffset = -1
 	end
 end, MT_EGGCAPSULE)
+
+
+-- Starposts also act as the original Takis resource checkpoints. Keep
+-- separate per-player activation records so a post can refill hearts and
+-- extend a combo independently.
+addHook("MobjSpawn", function(post)
+	post.takis_activators = {cards = {}, combo = {}}
+end, MT_STARPOST)
+
+addHook("TouchSpecial", function(post, touch)
+	if not (post and post.valid and touch and touch.valid and touch.player) then return end
+	local p = touch.player
+	if not (p.valid and p.soaptable and touch.skin == TAKIS_SKIN) then return end
+	if (p.starpostnum or 0) < (post.health or 0) then return end
+	if not post.takis_activators then
+		post.takis_activators = {cards = {}, combo = {}}
+	end
+	local soap = p.soaptable
+	local activators = post.takis_activators
+	if not activators.cards[touch] and (soap.heartcards or 0) < TAKIS_MAX_HEARTCARDS then
+		activators.cards[touch] = true
+		TakisHealPlayer(p, touch, soap, 2)
+		soap.tokenhappytime = 3*TR/2
+		if sfx_takhel then S_StartSound(post, sfx_takhel, p) end
+	end
+	local clutch = soap.clutch
+	if not activators.combo[touch] and clutch and (clutch.combotime or 0) > 0 then
+		activators.combo[touch] = true
+		clutch.combo = (clutch.combo or 0) + 1
+		clutch.combotime = max(clutch.combotime or 0, 2*TR)
+		if sfx_ptchkp then S_StartSound(post, sfx_ptchkp, p) end
+	end
+end, MT_STARPOST)
+
