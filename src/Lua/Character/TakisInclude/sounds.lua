@@ -62,3 +62,10 @@ sfxinfo[sfx_tk_om2] = {
 
 SafeFreeslot("sfx_tk_bnk")
 sfxinfo[sfx_tk_bnk].caption = "Bonk!"
+
+
+-- Original Takis shotgun sounds (DSSHGN* assets in src/Sounds/Shotgun).
+SafeFreeslot("sfx_shgnl", "sfx_shgns", "sfx_shgnk")
+sfxinfo[sfx_shgnl].caption = "Time to kick ass!"
+sfxinfo[sfx_shgns].caption = "BLAMMO!!"
+sfxinfo[sfx_shgnk].caption = "Detransfo"
