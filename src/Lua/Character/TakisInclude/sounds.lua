@@ -82,3 +82,7 @@ sfxinfo[sfx_achern].caption = "Achievement unlocked"
 
 SafeFreeslot("sfx_sptclt")
 sfxinfo[sfx_sptclt].caption = "Got it!"
+
+
+SafeFreeslot("sfx_ponglr")
+sfxinfo[sfx_ponglr].caption = "/"
