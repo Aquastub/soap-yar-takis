@@ -1367,3 +1367,13 @@ addHook("PlayerThink", function(p)
 		p.soaptable.tokenhappytime = $ - 1
 	end
 end)
+
+
+-- Persist local achievement progress on quit, mirroring the original
+-- GameQuit autosave path without importing the legacy all-settings save file.
+addHook("GameQuit", function(quit)
+	local p = consoleplayer
+	if p and p.valid and p.soaptable and TakisSaveAchievements then
+		TakisSaveAchievements(p)
+	end
+end)
