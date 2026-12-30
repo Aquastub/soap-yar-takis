@@ -128,3 +128,9 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Restored the original heart-crate multiplayer/splitscreen respawn option using the engine's `respawnitem` and `respawnitemtime` cvars.
 - Respawn timers are tagged on their own thinker path, preserving the crate's location and angle without changing ordinary `MT_THOK` objects.
 - Crate death sounds now prefer the original Takis crate-break sound when it is available, with an engine sound fallback.
+
+
+### Crate impact and sound
+
+- Ported the source crate impact response to the target's shared player state: ends an active dive/hammer sequence, restores the jump flags when the attacker is airborne, and triggers SoapYAR's native quake effect when available.
+- Imported and registered the original `DSTAKCBK.ogg` crate-break sound instead of relying on an unrelated fallback sound.
