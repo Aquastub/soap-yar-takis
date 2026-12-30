@@ -67,8 +67,7 @@ states[S_TAKIS_HEARTCARD_SPIN] = {
 	tics = -1,
 }
 mobjinfo[MT_TAKIS_HEARTCARD] = {
-	-- Preserve the original map-editor placement number.
-	doomednum = 7002,
+	doomednum = -1,
 	spawnstate = S_TAKIS_HEARTCARD_SPIN,
 	spawnhealth = 1000,
 	height = 50*FU,
