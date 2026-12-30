@@ -115,7 +115,7 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 		CONS_Printf(p, "\\x82Achievement unlocked: \\x83"..data.name)
 		TakisSaveAchievements(p)
 	end
-	S_StartSound(nil, sfx_itemup, p)
+	S_StartSound(nil, sfx_achern or sfx_itemup, p)
 	return true
 end)
 
