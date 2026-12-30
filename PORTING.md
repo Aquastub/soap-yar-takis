@@ -205,3 +205,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Bumper gimmick
 - Added the original Takis bumper object, with four-hit durability, progressive damage colors, player rebound, and wall-bounce response.
 - The source's kart-specific and custom slope helper calls were omitted because those systems are not present in the target; the core bumper interaction is retained.
+
+
+### Broly Ki effect
+- Added the original `MT_TAKIS_BROLYKI` object as a short-lived, player-following subtractive aura using the original Takis sprite sheet and color.
+- Added `TakisSpawnBrolyKi(p, me)` as the guarded spawn helper. The visual object and lifecycle are ported; the source project's external trigger/ability that requests the effect is not yet connected because it depends on its old player-state flow.
