@@ -1083,3 +1083,27 @@ rawset(_G, "Takis_DoShotgunShot", function(p)
 	S_StartSound(me, sfx_shgns)
 	P_Thrust(me, p.drawangle, -10*me.scale)
 end)
+
+
+-- Heart-card health adapted to SoapYAR's shared player table.
+rawset(_G, "TakisHealPlayer", function(p, me, soap, healtype, healamt)
+	if not (p and p.valid and p.soaptable) then return false end
+	soap = soap or p.soaptable
+	healamt = healamt or 1
+	if healtype == 3
+		soap.heartcards = max(0, (soap.heartcards or TAKIS_MAX_HEARTCARDS) - abs(healamt))
+		return true
+	end
+	if healtype == 2
+		if soap.heartcards == TAKIS_MAX_HEARTCARDS then return false end
+		soap.heartcards = TAKIS_MAX_HEARTCARDS
+	elseif healtype == 1
+		if soap.heartcards == TAKIS_MAX_HEARTCARDS then return false end
+		soap.heartcards = min(TAKIS_MAX_HEARTCARDS, (soap.heartcards or 0) + healamt)
+	else
+		return false
+	end
+	if p.timeshit and p.timeshit > 0 then p.timeshit = $-1 end
+	return true
+end)
+
