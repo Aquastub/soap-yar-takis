@@ -209,6 +209,24 @@ addHook("MobjDeath", function(gun, inf, source)
 end, MT_TAKIS_SHOTGUN)
 
 
+-- Clear the transformation when its player dies. The weapon is removed
+-- directly here so the breakaway ragdoll hook is not triggered by cleanup.
+addHook("MobjDeath", function(me)
+	if not (me and me.valid and me.player and me.player.valid) then return end
+	if me.skin ~= TAKIS_SKIN then return end
+	local soap = me.player.soaptable
+	if not soap or not soap.shotgunned then return end
+	local gun = soap.shotgun
+	if gun and gun.valid then P_RemoveMobj(gun) end
+	soap.shotgun = nil
+	soap.shotgunned = false
+	soap.shotgunforceon = false
+	soap.shotguncooldown = 0
+	soap.timesincelastshot = 0
+	soap.transfo = $ &~TRANSFO_SHOTGUN
+end, MT_PLAYER)
+
+
 -- Shotgun projectile impact handling. Keep this local to the new projectile
 -- rather than depending on effects/helpers from the legacy Takis codebase.
 addHook("MobjMoveCollide", function(shot, target)
