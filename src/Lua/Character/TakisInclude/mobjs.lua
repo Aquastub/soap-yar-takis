@@ -1161,3 +1161,157 @@ addHook("MobjThinker", function(ki)
 end, MT_TAKIS_BROLYKI)
 addHook("MobjDeath", function(ki) return true end, MT_TAKIS_BROLYKI)
 
+
+
+-- Takis SPB (self-propelled bomb): score-leader targeting with smooth pursuit.
+SafeFreeslot("S_TAKIS_BOMBLMAO", "MT_TAKIS_BOMBLMAO")
+states[S_TAKIS_BOMBLMAO] = {
+	sprite = SPR_PLAY,
+	frame = A|FF_FULLBRIGHT,
+	action = function(mo)
+		mo.color = SKINCOLOR_WHITE
+		mo.skin = TAKIS_SKIN
+		mo.sprite = SPR_PLAY
+		mo.sprite2 = SPR2_KART
+	end,
+	tics = -1,
+}
+mobjinfo[MT_TAKIS_BOMBLMAO] = {
+	doomednum = -1,
+	spawnstate = S_TAKIS_BOMBLMAO,
+	spawnhealth = 1,
+	height = 48*FU,
+	radius = 24*FU,
+	speed = 80*FU,
+	flags = MF_NOGRAVITY|MF_NOCLIP|MF_NOCLIPHEIGHT|MF_SPECIAL,
+	mass = 100,
+}
+
+local function TakisSPB_TargetValid(mo, owner)
+	if not (mo and mo.valid and mo.health) then return false end
+	local p = mo.player
+	if not (p and p.valid) then return false end
+	if p.spectator or p.playerstate == PST_DEAD then return false end
+	if owner and p == owner then return false end
+	return true
+end
+
+local function TakisSPB_FindTarget(spb)
+	-- The original used the kart scoreboard's rank order. SoapYAR has no
+	-- equivalent scoreboard, so select the living non-owner with the highest
+	-- score; ties retain the first player encountered.
+	local best, bestscore
+	for p in players.iterate do
+		local mo = p.mo
+		if TakisSPB_TargetValid(mo, spb.takis_owner) then
+			local score = p.score or 0
+			if best == nil or score > bestscore then
+				best, bestscore = mo, score
+			end
+		end
+	end
+	return best
+end
+
+addHook("MobjSpawn", function(spb)
+	spb.myspeed = 80*FU
+	spb.cvmem = 0
+	spb.movedir = 0
+	spb.angle = spb.angle or 0
+	spb.takis_age = 0
+end, MT_TAKIS_BOMBLMAO)
+
+addHook("MobjThinker", function(spb)
+	if not (spb and spb.valid) then return end
+	spb.takis_age = $ + 1
+	local targ = spb.target
+	if not TakisSPB_TargetValid(targ, spb.takis_owner) then
+		targ = TakisSPB_FindTarget(spb)
+		spb.target = targ
+	end
+	if not (targ and targ.valid) then
+		P_RemoveMobj(spb)
+		return
+	end
+	local p = targ.player
+	local dist = P_AproxDistance(P_AproxDistance(spb.x-targ.x, spb.y-targ.y), spb.z-targ.z)
+	local base = FixedMul(spb.myspeed, spb.scale)
+	local range = max(FU, FixedDiv(100*targ.scale, FixedDiv(spb.myspeed, 48*FU)))
+	local desired = FixedMul(base, FU + FixedDiv(dist-range, range))
+	desired = min(max(desired, base), 3*base)
+	desired = max(desired, 30*targ.scale)
+	if p and (p.pflags & PF_SLIDING) then desired = max(FU, p.speed/2) end
+	if desired > spb.cvmem then
+		spb.cvmem = $ + (desired-spb.cvmem)/TR
+	else
+		spb.cvmem = desired
+	end
+	local hang = R_PointToAngle2(spb.x, spb.y, targ.x, targ.y)
+	local vang = R_PointToAngle2(0, spb.z, max(1, dist), targ.z)
+	local delta = hang-spb.angle
+	if abs(AngleFixed(delta)) > 180*FU then delta = InvAngle(delta) end
+	local turn = FixedAngle(AngleFixed(delta)/4)
+	spb.angle = $ + turn
+	local vdelta = vang-spb.movedir
+	if abs(AngleFixed(vdelta)) > 180*FU then vdelta = InvAngle(vdelta) end
+	spb.movedir = $ + FixedAngle(AngleFixed(vdelta)/4)
+	local alignment = max(0, FixedDiv((195*FU)-abs(AngleFixed(delta)), 90*FU))
+	local xy = FixedMul(spb.cvmem, alignment)
+	spb.momx = FixedMul(xy, cos(spb.angle))
+	spb.momy = FixedMul(xy, sin(spb.angle))
+	spb.momz = FixedMul(spb.cvmem, sin(spb.movedir))
+	spb.color = SKINCOLOR_WHITE
+	spb.rollangle = -delta*2
+	spb.frame = ($ &~FF_FRAMEMASK) | ((leveltime/2) % 2)
+	if not spb.viewaway or not spb.viewaway.valid then
+		spb.viewaway = P_SpawnMobjFromMobj(spb, -100*cos(spb.angle), -100*sin(spb.angle), 80*spb.scale, MT_THOK)
+		if spb.viewaway and spb.viewaway.valid then
+			spb.viewaway.flags2 = $|MF2_DONTDRAW
+			spb.viewaway.fuse = -1
+			spb.viewaway.tics = -1
+		end
+	elseif spb.viewaway and spb.viewaway.valid then
+		P_MoveOrigin(spb.viewaway, spb.x-150*cos(spb.angle)+spb.momx, spb.y-150*sin(spb.angle)+spb.momy, spb.z+70*spb.scale+spb.momz)
+		spb.viewaway.angle = spb.angle
+		if p and p.spectator then
+			p.awayviewmobj = spb.viewaway
+			p.awayviewtics = 1
+		end
+	end
+	if spb.takis_age % 2 == 0 then
+		local ghost = P_SpawnGhostMobj(spb)
+		if ghost and ghost.valid then
+			ghost.colorized = true
+			ghost.blendmode = AST_ADD
+		end
+	end
+end, MT_TAKIS_BOMBLMAO)
+
+addHook("TouchSpecial", function(spb, hit)
+	if not (spb and spb.valid and hit and hit.valid) then return true end
+	local owner = (spb.takis_owner and spb.takis_owner.valid) and spb.takis_owner.mo or spb.tracer
+	if hit.player then
+		if hit == spb.target then
+			P_DamageMobj(hit, spb, owner, DMG_INSTAKILL)
+			if spb.valid then P_RemoveMobj(spb) end
+		else
+			P_DamageMobj(hit, spb, owner)
+		end
+		return true
+	end
+	if hit.health and (hit.flags & (MF_ENEMY|MF_BOSS)) then
+		P_KillMobj(hit, spb, owner)
+		return true
+	end
+end, MT_TAKIS_BOMBLMAO)
+
+addHook("ShouldDamage", function(spb, inflictor, source, damage, dmgt)
+	if dmgt == DMG_DEATHPIT then return false end
+end, MT_TAKIS_BOMBLMAO)
+addHook("MobjDeath", function(spb, inflictor, source, damage, dmgt)
+	if dmgt == DMG_DEATHPIT then return true end
+end, MT_TAKIS_BOMBLMAO)
+addHook("MobjRemoved", function(spb)
+	if spb.viewaway and spb.viewaway.valid then P_RemoveMobj(spb.viewaway) end
+end, MT_TAKIS_BOMBLMAO)
+
