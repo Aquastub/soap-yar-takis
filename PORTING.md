@@ -195,3 +195,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Ported the Takis Fire Flower kill reward: fire-shield kills restore one heart charge when the player is below the cap.
 - Restored a lightweight spikeball death burst and death sound. The old dust helper dependency was replaced with standalone particles compatible with the target.
 - Other original event hooks (emblem, token, NiGHTS drone, and quit-save behavior) remain under review because their original state/HUD/save APIs differ from the target.
+
+
+### Afterimages
+- Added a short-lived Takis afterimage actor with copied sprite, color, scale, frame, offsets, and pitch/roll presentation.
+- Connected it to the existing clutch/afterimage movement flag, spawning at a limited rate with a small per-player cap and fade-out.
