@@ -165,6 +165,32 @@ addHook("MobjDeath", function(card, inf, source)
 	return true
 end, MT_TAKIS_HEARTCARD)
 
+-- Remember original placement for the heart-crate's multiplayer respawn.
+addHook("MobjSpawn", function(crate)
+	crate.cratespawnpos = {crate.x, crate.y, crate.z}
+end, MT_TAKIS_HEARTCRATE)
+addHook("MobjDeath", function(crate)
+	local cv = CV_FindVar and CV_FindVar("respawnitem")
+	if not (cv and cv.value and (multiplayer or splitscreen)) then return end
+	local timecv = CV_FindVar("respawnitemtime")
+	local timer = P_SpawnMobj(crate.x, crate.y, crate.z, MT_THOK)
+	if timer and timer.valid then
+		timer.takis_craterespawn = true
+		timer.takis_cratetype = MT_TAKIS_HEARTCRATE
+		timer.takis_cratetime = (timecv and timecv.value or 30)*TR
+		timer.takis_cratex, timer.takis_cratey, timer.takis_cratez = crate.x, crate.y, crate.z
+		timer.flags = MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOGRAVITY|MF_NOCLIPTHING
+	end
+end, MT_TAKIS_HEARTCRATE)
+addHook("MobjThinker", function(timer)
+	if not timer.takis_craterespawn then return end
+	timer.takis_cratetime = $ - 1
+	if timer.takis_cratetime > 0 then return end
+	local crate = P_SpawnMobj(timer.takis_cratex, timer.takis_cratey, timer.takis_cratez, timer.takis_cratetype)
+	if crate and crate.valid then crate.angle = timer.angle end
+	P_RemoveMobj(timer)
+end, MT_THOK)
+
 -- Original Takis crate family. Sprite patches are kept in Sprites/Crates.
 SafeFreeslot(
 	"S_TAKIS_HEARTCRATE", "S_TAKIS_CRATE", "S_TAKIS_BIGCRATE",
@@ -202,7 +228,7 @@ mobjinfo[MT_TAKIS_HEARTCRATE] = {
 	doomednum = 7003,
 	spawnstate = S_TAKIS_HEARTCRATE,
 	deathstate = S_TAKIS_CRATE_BREAK,
-	deathsound = sfx_pop,
+	deathsound = sfx_takcbk or sfx_pop,
 	spawnhealth = 1,
 	height = 64*FU,
 	radius = 32*FU,
