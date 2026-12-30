@@ -235,3 +235,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Achievement awards now reject tutorial/no-ability players, matching the original award function while guarding the optional legacy tutorial global.
 
 - Restored the **Takis Fest** trigger: each active Takis player is awarded the multiplayer achievement when six or more non-spectating Takis players are present.
+
+- Fire Flower defeat events now also extend an active Takis combo, in addition to the existing Fire Flower shield heart-charge reward.
