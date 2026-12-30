@@ -19,7 +19,8 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 - [x] Stage 1: add guarded original Takis compatibility constants, transformation IDs, hurt-message IDs, and combo-rank progression in `src/Lua/Character/TakisInclude/legacy.lua`; load it before the Takis include modules.
 - [x] Stage 2 foundation: restore the original Takis no-ability flags (`WAVEDASH`, `SHOTGUN`, `SHIELD`, `TRANSFO`), the `MOBILETAUNT` alias, and the original `NOABIL_SPIN` / `NOABIL_ALL` composites. Restore original taunt distance and taunt flag constants.
 - [x] Stage 2 asset preparation: import the original shotgun character sprites, projectile sprites, monitor sprites, HUD patch, and three shotgun sound effects into the target PK3 source tree.
-- [ ] Stage 2 gameplay: port the shotgun transformation, weapon projectile collision/death behavior, dropped weapon pickup, monitor/box handling, and supporting helper dependencies into the current Takis modules.
+- [x] Stage 2 object groundwork: register the shotgun weapon/projectile and monitor/icon object types, states, sprite slots, and sound IDs in the target character include modules.
+- [ ] Stage 2 gameplay: port shotgun activation/transformation, firing input, projectile collision/death behavior, dropped weapon pickup, golden monitor behavior, and supporting helper dependencies into the current Takis modules.
 - [ ] Port achievements and save/config behavior using SoapYar's client-save conventions.
 - [ ] Port taunts and taunt interactions through `SoapTaunt_AddTaunt` and the current taunt wheel.
 - [ ] Port HUD, combo, boss title, and menu features using the current HUD/MenuLib interfaces.
@@ -52,3 +53,8 @@ Imported from the original project into the target build tree:
 - `src/Graphics/TA_SHOTGUNSH.lmp` (shotgun HUD patch)
 
 These assets are staged only; the original shotgun Lua implementation is not enabled yet. Its hooks call legacy helpers and object definitions that must be ported or adapted before loading it safely.
+
+
+### Shotgun object registration
+
+The target now registers the original shotgun sprite slots, weapon and projectile mobjs, the standard shotgun monitor/icon state chain, and the three shotgun sound IDs. The monitor icon action creates a dropped shotgun pickup. These definitions are groundwork, not a complete playable port: the legacy activation/transformation and projectile collision hooks still depend on old Takis state fields and helper functions and remain deliberately unloaded until adapted to SoapYAR's shared `p.soaptable` architecture.
