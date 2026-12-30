@@ -243,3 +243,10 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Starpost first-touch feedback now spawns the original-style rotating/scaling Pongler marker, with its sprite and sound assets imported. The legacy HUD menu-text animation is not copied because SoapYAR uses a different HUD system.
 
 - Corrected the SPB's target-hit damage call to pass a damage amount and the instakill damage type in their proper argument positions. This was a code-level compatibility correction; in-game collision behavior still needs runtime validation.
+
+
+### Boss encounter HUD
+- Added `TakisInclude/bosshud.lua` and loaded it from Takis initialization.
+- Tracks visible living `MF_BOSS` encounters per Takis player, updates the tracked boss when another visible encounter becomes relevant, and responds to boss damage/death.
+- Draws a compact boss name and health bar using the target HUD API; no source boss-card art or original title-card animation has been ported yet.
+- This is a functional compatibility implementation, not a byte-for-byte recreation of the original SA-style boss-card presentation. Build/runtime verification remains pending.
