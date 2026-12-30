@@ -1019,3 +1019,66 @@ rawset(_G,"Takis_DoHammerBlastLand",function(p,domoves)
 	end
 	hammer.down = 0
 end)
+
+-- Original Takis shotgun, adapted to SoapYAR's shared player table.
+rawset(_G, "Takis_Shotgunify", function(p, forceon)
+	if not (p and p.valid and p.mo and p.mo.valid) then return false end
+	local me = p.mo
+	local soap = p.soaptable
+	if not soap or me.skin ~= TAKIS_SKIN or not me.health then return false end
+	if soap.noability & NOABIL_SHOTGUN then return false end
+	soap.shotgunned = true
+	soap.shotgunforceon = (forceon == true)
+	soap.shotguncooldown = 0
+	soap.shotgunshots = 0
+	soap.timesincelastshot = 0
+	soap.transfo = $|TRANSFO_SHOTGUN
+	if not (soap.shotgun and soap.shotgun.valid) then
+		local gun = P_SpawnMobjFromMobj(me, 0, 0, me.height/2, MT_TAKIS_SHOTGUN)
+		if gun and gun.valid
+			gun.target = me
+			soap.shotgun = gun
+		end
+	end
+	S_StartSound(me, sfx_shgnl)
+	return true
+end)
+
+rawset(_G, "Takis_DeShotgunify", function(p)
+	if not (p and p.valid and p.soaptable) then return end
+	local soap = p.soaptable
+	local gun = soap.shotgun
+	if gun and gun.valid then P_KillMobj(gun, p.mo) end
+	soap.shotgun = nil
+	soap.shotgunned = false
+	soap.transfo = $ &~TRANSFO_SHOTGUN
+	soap.shotguncooldown = 0
+end)
+
+rawset(_G, "Takis_DoShotgunShot", function(p)
+	if not (p and p.valid and p.mo and p.mo.valid and p.soaptable) then return end
+	local me, soap = p.mo, p.soaptable
+	if not soap.shotgunned or (soap.noability & NOABIL_SHOTGUN) then return end
+	if soap.shotguncooldown then return end
+	local oldaim = p.aiming
+	local spread = ANG1*2
+	for i = -2, 2
+		local shot = P_SpawnMobjFromMobj(me,
+			P_ReturnThrustX(nil, p.drawangle, 20*me.scale),
+			P_ReturnThrustY(nil, p.drawangle, 20*me.scale),
+			me.height/2, MT_TAKIS_GUNSHOT)
+		if shot and shot.valid
+			shot.parent = me
+			shot.timealive = 1
+			shot.angle = p.drawangle + i*spread
+			P_Thrust(shot, shot.angle, 120*me.scale + soap.accspeed)
+			shot.momz = me.momz
+		end
+	end
+	p.aiming = oldaim
+	soap.shotguncooldown = 18
+	soap.timesincelastshot = TR
+	soap.shotgunshots = $+1
+	S_StartSound(me, sfx_shgns)
+	P_Thrust(me, p.drawangle, -10*me.scale)
+end)
