@@ -833,3 +833,136 @@ addHook("TouchSpecial", function(door, mo)
 	door.flashing = 10
 	return true
 end, MT_TAKIS_METALDETECTOR)
+
+
+-- Original Takis punching dummy: a returning, knockback-reactive practice
+-- target that can execute a linedef tag when struck.
+SafeFreeslot("SPR_TMIS", "S_TAKIS_DUMMY", "MT_TAKIS_DUMMY")
+states[S_TAKIS_DUMMY] = {
+	sprite = SPR_TMIS,
+	frame = T,
+	tics = -1,
+	action = function(dummy)
+		dummy.health = 0
+		dummy.flags = $ &~MF_SHOOTABLE
+		dummy.flashingtics = flashingtics/4
+	end,
+}
+mobjinfo[MT_TAKIS_DUMMY] = {
+	doomednum = 7007,
+	spawnstate = S_TAKIS_DUMMY,
+	deathstate = S_TAKIS_DUMMY,
+	spawnhealth = 1,
+	height = 48*FU,
+	radius = 16*FU,
+	flags = MF_SHOOTABLE|MF_NOGRAVITY,
+}
+
+local takis_dummycolors = {}
+addHook("MapChange", function()
+	takis_dummycolors = {}
+end)
+
+addHook("MobjSpawn", function(dummy)
+	if not (dummy and dummy.valid) then return end
+	local anchor = P_SpawnMobjFromMobj(dummy, 0, 0, 0, MT_THOK)
+	if anchor and anchor.valid
+		anchor.tics = -1
+		anchor.flags2 = $|MF2_DONTDRAW
+	end
+	dummy.spawnthok = anchor
+	dummy.takis_metalgibs = false
+	dummy.flashingtics = flashingtics/4
+	dummy.awayfromhome = 0
+	dummy.waveoffset = P_RandomRange(-50, 50)*FU
+
+	-- Give each dummy a distinct palette color where possible.
+	local first = SKINCOLOR_LAVENDER
+	local last = #skincolors - SKINCOLOR_SUPERSILVER1
+	local chosen = P_RandomRange(first, last)
+	for attempt = 1, 32
+		local used = false
+		for _, color in ipairs(takis_dummycolors)
+			if color == chosen then used = true; break end
+		end
+		if not used then break end
+		chosen = P_RandomRange(first, last)
+	end
+	dummy.color = chosen
+	takis_dummycolors[#takis_dummycolors+1] = chosen
+end, MT_TAKIS_DUMMY)
+
+addHook("MobjThinker", function(dummy)
+	if not (dummy and dummy.valid) then return end
+	if dummy.flashingtics and dummy.flashingtics > 0
+		dummy.flashingtics = $-1
+		dummy.flags2 = $^^MF2_DONTDRAW
+		dummy.flags = $ &~MF_SHOOTABLE
+	else
+		dummy.health = dummy.info.spawnhealth
+		dummy.flags2 = $ &~MF2_DONTDRAW
+		dummy.flags = $|MF_SHOOTABLE
+	end
+	dummy.friction = (232 << (FRACBITS-8))
+
+	local anchor = dummy.spawnthok
+	if not (anchor and anchor.valid) then return end
+	local dist = P_AproxDistance(P_AproxDistance(anchor.x-dummy.x, anchor.y-dummy.y), anchor.z-dummy.z)
+	local move = P_AproxDistance(P_AproxDistance(dummy.momx, dummy.momy), dummy.momz)
+	local accel = 4
+	local accelscale = accel*dummy.scale
+	if dist < accelscale and move < accelscale
+		P_SetOrigin(dummy, anchor.x, anchor.y, anchor.z)
+		dummy.momx, dummy.momy, dummy.momz = 0, 0, 0
+		dummy.awayfromhome = 0
+		dummy.flags = $ &~(MF_NOCLIP|MF_NOCLIPHEIGHT)
+	else
+		dummy.awayfromhome = $+1
+		if dummy.awayfromhome >= 3*TR
+			dummy.flags = $|MF_NOCLIP|MF_NOCLIPHEIGHT
+		end
+		local accelsteps = {3*FU/4, 3*FU/16}
+		local friction = 99*FU/100
+		dummy.momx = FixedMul($, friction)
+		dummy.momy = FixedMul($, friction)
+		dummy.momz = FixedMul($, friction)
+		local function sign(value)
+			if value > 0 then return 1 end
+			if value < 0 then return -1 end
+			return 0
+		end
+		local xs = sign(anchor.x-dummy.x)
+		local ys = sign(anchor.y-dummy.y)
+		local zs = sign(anchor.z-dummy.z)
+		local xa = (sign(dummy.momx) == xs) and 2 or 1
+		local ya = (sign(dummy.momy) == ys) and 2 or 1
+		local za = (sign(dummy.momz) == zs) and 2 or 1
+		dummy.momx = $+FixedMul(accelsteps[xa], accelscale)*xs
+		dummy.momy = $+FixedMul(accelsteps[ya], accelscale)*ys
+		dummy.momz = $+FixedMul(accelsteps[za], accelscale)*zs
+		dummy.angle = $+FixedAngle(move*2)
+		if dist > dummy.radius*2
+			P_Thrust(dummy, dummy.angle, (move/accel)*2/3)
+		end
+	end
+	dummy.spriteyoffset = FixedMul(3*FU, sin(FixedAngle(leveltime*10*FU + dummy.waveoffset)))
+end, MT_TAKIS_DUMMY)
+
+addHook("MobjDeath", function(dummy, inflictor)
+	if not (dummy and dummy.valid and inflictor and inflictor.valid) then return end
+	P_Thrust(dummy,
+		R_PointToAngle2(inflictor.x, inflictor.y, dummy.x, dummy.y),
+		FixedHypot(inflictor.momx, inflictor.momy)*5)
+	dummy.momz = inflictor.momz*5
+	if dummy.spawnpoint and dummy.spawnpoint.args and dummy.spawnpoint.args[0]
+		P_LinedefExecute(dummy.spawnpoint.args[0], dummy, nil)
+	end
+end, MT_TAKIS_DUMMY)
+
+addHook("TouchSpecial", function(dummy)
+	return true
+end, MT_TAKIS_DUMMY)
+
+addHook("NetVars", function(net)
+	takis_dummycolors = net($)
+end)
