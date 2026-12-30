@@ -1327,7 +1327,9 @@ addHook("TouchSpecial", function(spb, hit)
 	local owner = (spb.takis_owner and spb.takis_owner.valid) and spb.takis_owner.mo or spb.tracer
 	if hit.player then
 		if hit == spb.target then
-			P_DamageMobj(hit, spb, owner, DMG_INSTAKILL)
+			-- P_DamageMobj's fourth argument is damage amount; the
+			-- instakill flag is the fifth (damage-type) argument.
+			P_DamageMobj(hit, spb, owner, 10000, DMG_INSTAKILL)
 			if spb.valid then P_RemoveMobj(spb) end
 		else
 			P_DamageMobj(hit, spb, owner)
