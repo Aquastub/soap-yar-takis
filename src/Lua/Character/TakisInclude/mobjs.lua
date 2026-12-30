@@ -167,6 +167,12 @@ addHook("MobjThinker", function(gun)
 		end
 		return
 	end
+	if gun.ragdoll
+		gun.timealive = (gun.timealive or 0) + 1
+		gun.pitch = 0
+		gun.roll = 0
+		return
+	end
 	local owner = gun.target
 	if not (owner and owner.valid and owner.player and owner.player.valid)
 		P_RemoveMobj(gun)
