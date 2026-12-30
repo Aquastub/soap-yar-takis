@@ -1152,6 +1152,7 @@ function TakisCreateAfterimage(p, me)
 	local ai = P_SpawnMobj(me.x, me.y, me.z, MT_TAKIS_AFTERIMAGE)
 	if not (ai and ai.valid) then return end
 	ai.target = me
+	ai.takis_owner = p
 	ai.skin = me.skin
 	ai.sprite = me.sprite
 	ai.sprite2 = me.sprite2
