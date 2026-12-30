@@ -107,7 +107,8 @@ rawset(_G, "Soap_InitTable", function(p)
 		
 		noability = 0,
 		heartcards = TAKIS_MAX_HEARTCARDS,
-		achievements = 0,\n\t\tachievementsLoaded = false,\n\t\tachievementQueue = {},
+		achievements = 0,
+		tokenhappytime = 0,\n\t\tachievementsLoaded = false,\n\t\tachievementQueue = {},
 		
 		-- booleans
 		onGround = false,
