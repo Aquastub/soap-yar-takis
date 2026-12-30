@@ -351,6 +351,15 @@ rawset(_G, "Soap_InitTable", function(p)
 		-- no takis airdrag for this many tics
 		noairdrag = 0,
 		
+		-- original Takis shotgun
+		shotgunned = false,
+		shotgun = nil,
+		shotgunforceon = false,
+		shotguncooldown = 0,
+		shotgunshots = 0,
+		timesincelastshot = 0,
+		transfo = 0,
+		
 		-- hammer blast
 		hammer = {
 			down = 0, --goin down?
