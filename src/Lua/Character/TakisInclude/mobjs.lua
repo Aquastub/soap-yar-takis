@@ -268,6 +268,35 @@ addHook("MobjDeath", function(crate, inflictor, source)
 	end
 end, MT_TAKIS_HEARTCRATE)
 
+-- Adapt the source crate-impact response to SoapYAR's movement state.
+local function Takis_CrateImpact(crate, inflictor)
+	if not (inflictor and inflictor.valid and inflictor.player and inflictor.player.valid) then return end
+	local p = inflictor.player
+	local soap = p.soaptable
+	if not soap then return end
+
+	if Soap_StartQuake then
+		Soap_StartQuake(15*FU, 14,
+			{inflictor.x, inflictor.y, inflictor.z},
+			512*inflictor.scale)
+	end
+
+	soap.dived = false
+	if Takis_ResetHammerTime then Takis_ResetHammerTime(p) end
+	if not P_IsObjectOnGround(inflictor) then
+		p.pflags = $|PF_JUMPED &~(PF_THOKKED|PF_SHIELDABILITY|PF_NOJUMPDAMAGE)
+	end
+end
+addHook("MobjDeath", function(crate, inflictor)
+	Takis_CrateImpact(crate, inflictor)
+end, MT_TAKIS_HEARTCRATE)
+addHook("MobjDeath", function(crate, inflictor)
+	Takis_CrateImpact(crate, inflictor)
+end, MT_TAKIS_CRATE)
+addHook("MobjDeath", function(crate, inflictor)
+	Takis_CrateImpact(crate, inflictor)
+end, MT_TAKIS_BIGCRATE)
+
 -- Build the original paper-sprite crate as six camera-independent 3D planes.
 -- The original camera helper is intentionally not required here: the native
 -- crate remains visible and the planes are cheap, non-interactive renderers.
