@@ -237,3 +237,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Restored the **Takis Fest** trigger: each active Takis player is awarded the multiplayer achievement when six or more non-spectating Takis players are present.
 
 - Fire Flower defeat events now also extend an active Takis combo, in addition to the existing Fire Flower shield heart-charge reward.
+
+- Starposts now provide the original Takis heart refill and active-combo extension rewards. Rewards are tracked separately per player and per post; the original Pongler first-touch presentation and item-respawn bookkeeping remain target-specific follow-up work.
