@@ -178,6 +178,7 @@ addHook("MobjDeath", function(crate)
 		timer.takis_craterespawn = true
 		timer.takis_cratetype = MT_TAKIS_HEARTCRATE
 		timer.takis_cratetime = (timecv and timecv.value or 30)*TR
+		timer.takis_crateangle = crate.angle
 		timer.takis_cratex, timer.takis_cratey, timer.takis_cratez = crate.x, crate.y, crate.z
 		timer.flags = MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOGRAVITY|MF_NOCLIPTHING
 	end
@@ -187,7 +188,7 @@ addHook("MobjThinker", function(timer)
 	timer.takis_cratetime = $ - 1
 	if timer.takis_cratetime > 0 then return end
 	local crate = P_SpawnMobj(timer.takis_cratex, timer.takis_cratey, timer.takis_cratez, timer.takis_cratetype)
-	if crate and crate.valid then crate.angle = timer.angle end
+	if crate and crate.valid then crate.angle = timer.takis_crateangle end
 	P_RemoveMobj(timer)
 end, MT_THOK)
 
