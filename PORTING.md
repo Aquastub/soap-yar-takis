@@ -239,3 +239,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Fire Flower defeat events now also extend an active Takis combo, in addition to the existing Fire Flower shield heart-charge reward.
 
 - Starposts now provide the original Takis heart refill and active-combo extension rewards. Rewards are tracked separately per player and per post; the original Pongler first-touch presentation and item-respawn bookkeeping remain target-specific follow-up work.
+
+- Starpost first-touch feedback now spawns the original-style rotating/scaling Pongler marker, with its sprite and sound assets imported. The legacy HUD menu-text animation is not copied because SoapYAR uses a different HUD system.
