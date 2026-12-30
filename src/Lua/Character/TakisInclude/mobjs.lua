@@ -89,10 +89,11 @@ mobjinfo[MT_TAKIS_GUNSHOT] = {
 	doomednum = -1,
 	spawnstate = S_TAKIS_GUNSHOT,
 	spawnhealth = 1,
+	damage = 1,
 	height = 32*FU,
 	radius = 16*FU,
 	speed = 120*FU,
-	flags = MF_NOBLOCKMAP|MF_MISSILE|MF_NOGRAVITY|MF_RUNSPAWNFUNC,
+	flags = MF_MISSILE|MF_NOGRAVITY|MF_RUNSPAWNFUNC,
 }
 
 SafeFreeslot("S_SHOTGUN_BOX", "S_SHOTGUN_ICON1", "S_SHOTGUN_ICON2")
