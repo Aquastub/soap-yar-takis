@@ -180,3 +180,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Imported the original `TMIST1` sprite and restored the map object (DoomEd 7007).
 - Added the dummy's knockback/return-to-spawn movement, flash/recovery cycle, unique palette colors, and optional linedef execution on hit.
 - The original dummy's separate metal-gib effect is not included yet.
+
+
+### Afterimage and dummy compatibility follow-up
+- Added the original `MT_TAKIS_AFTERIMAGE` non-interactive actor contract for visual helpers that copy player sprite/frame data onto an afterimage.
+- Made the punching dummy's recovery flash duration safe when the original global `flashingtics` tuning value is not defined by the target project; it falls back to a short 8-tic base duration before the original quarter-duration scaling.
