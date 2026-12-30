@@ -233,3 +233,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Event and achievement eligibility hardening
 - Emblem collection now removes its attached soda display child before spawning the reward burst, preventing an orphaned visual object.
 - Achievement awards now reject tutorial/no-ability players, matching the original award function while guarding the optional legacy tutorial global.
+
+- Restored the **Takis Fest** trigger: each active Takis player is awarded the multiplayer achievement when six or more non-spectating Takis players are present.
