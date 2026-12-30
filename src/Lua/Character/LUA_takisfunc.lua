@@ -1191,3 +1191,21 @@ function TakisSpawnBrolyKi(p, me)
 	ki.takis_age = 0
 	return ki
 end
+
+
+-- Spawn the original Takis SPB gimmick. Optional target can override
+-- automatic score-leader selection; owner is excluded from auto-targeting.
+function TakisSpawnSPB(owner, target, x, y, z)
+	if not (MT_TAKIS_BOMBLMAO) then return end
+	if owner and not owner.valid then return end
+	local origin = (owner and owner.valid and owner.mo and owner.mo.valid) and owner.mo or nil
+	x = x or (origin and origin.x) or 0
+	y = y or (origin and origin.y) or 0
+	z = z or (origin and origin.z) or 0
+	local spb = P_SpawnMobj(x, y, z, MT_TAKIS_BOMBLMAO)
+	if not (spb and spb.valid) then return end
+	spb.takis_owner = owner
+	spb.tracer = origin
+	if target and target.valid and target.health then spb.target = target end
+	return spb
+end
