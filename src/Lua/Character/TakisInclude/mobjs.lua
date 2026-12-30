@@ -201,3 +201,27 @@ addHook("MobjDeath", function(gun, inf, source)
 	end
 	return true
 end, MT_TAKIS_SHOTGUN)
+
+
+-- Shotgun projectile impact handling. Keep this local to the new projectile
+-- rather than depending on effects/helpers from the legacy Takis codebase.
+addHook("MobjMoveCollide", function(shot, target)
+	if not (shot and shot.valid and target and target.valid) then return end
+	if not shot.parent or not shot.parent.valid then return end
+	if target == shot.parent then return false end
+	if not target.health or target.health <= 0 then return end
+	if target.flags & MF_SHOOTABLE
+		P_DamageMobj(target, shot, shot.parent, 1)
+		if shot and shot.valid then P_RemoveMobj(shot) end
+		return true
+	end
+end, MT_TAKIS_GUNSHOT)
+
+-- Do not let a projectile damage its owner through the generic missile path.
+addHook("MobjDeath", function(shot, inflictor, source)
+	if not shot or not shot.valid then return end
+	if source == shot.parent or inflictor == shot.parent
+		shot.health = 1
+		return true
+	end
+end, MT_TAKIS_GUNSHOT)
