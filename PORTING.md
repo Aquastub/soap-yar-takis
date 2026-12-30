@@ -141,3 +141,12 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Registered the original achievement IDs and metadata (22 entries), including single-player, multiplayer, and secret flags.
 - Added a SoapYAR-native `TakisAwardAchievement` entry point and shared per-player achievement bitfield, with mode checks, duplicate prevention, local unlock notification, and sound.
 - This is deliberately a foundation rather than full achievement parity: the source's local-file save/load protocol, trophy actor, Steam-style HUD queue, and multiplayer broadcast presentation still need to be adapted to SoapYAR's persistence and HUD systems.
+
+
+### Achievement persistence
+
+- Added a local achievement save file at `client/summa.dat`, matching the original mod's storage location.
+- Loads the local player's bitfield once after the shared player table is initialized.
+- Saves immediately after a local achievement unlock; remote players' progress is not written to the local file.
+- File I/O is guarded so environments without `io.openlocal` continue to run without persistence rather than failing.
+- Full trophy/HUD presentation and online broadcast are still outstanding.
