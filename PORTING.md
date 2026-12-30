@@ -185,3 +185,7 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Afterimage and dummy compatibility follow-up
 - Added the original `MT_TAKIS_AFTERIMAGE` non-interactive actor contract for visual helpers that copy player sprite/frame data onto an afterimage.
 - Made the punching dummy's recovery flash duration safe when the original global `flashingtics` tuning value is not defined by the target project; it falls back to a short 8-tic base duration before the original quarter-duration scaling.
+
+
+### Punching dummy hardening
+- Reused the guarded dummy recovery duration during spawn initialization as well as on its flash state, avoiding an undefined legacy-global access in projects that do not expose `flashingtics`.
