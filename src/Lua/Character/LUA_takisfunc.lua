@@ -1110,3 +1110,31 @@ rawset(_G, "TakisHealPlayer", function(p, me, soap, healtype, healamt)
 	return true
 end)
 
+
+
+-- Spawn the original Takis confetti burst around an achievement unlock.
+rawset(_G, "TakisSpawnConfetti", function(mo)
+	if not (mo and mo.valid) then return end
+	local spawner = P_SpawnMobjFromMobj(mo, 0, 0, 0, MT_THOK)
+	if not (spawner and spawner.valid) then return end
+	spawner.flags2 = $|MF2_DONTDRAW
+	for i = 0, P_RandomRange(10, 17)
+		local angle = mo.angle + FixedAngle(P_RandomRange(-130, 130)*FU)
+		local distance = P_RandomRange(4, 15)*mo.scale
+		local fet = P_SpawnMobjFromMobj(spawner,
+			P_ReturnThrustX(nil, angle, distance) + mo.momx,
+			P_ReturnThrustY(nil, angle, distance) + mo.momy,
+			mo.momz, MT_TAKIS_FETTI)
+		if fet and fet.valid
+			fet.scale = mo.scale
+			fet.angle = angle
+			fet.frame = P_RandomRange(A, D)
+			fet.color = P_RandomRange(1, #skincolors-1)
+			P_Thrust(fet, angle, P_RandomRange(0, 3)*fet.scale)
+			P_SetObjectMomZ(fet, P_RandomRange(2, 5)*FU)
+			fet.rollangle = FixedAngle(P_RandomRange(0, 130)*FU)
+			fet.rngspin = P_RandomRange(0, 1) and 1 or -1
+		end
+	end
+	P_RemoveMobj(spawner)
+end)
