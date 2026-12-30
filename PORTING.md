@@ -228,3 +228,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Event and persistence follow-ups
 - Added the original NiGHTS egg-capsule display offset fix to avoid z-fighting.
 - Added a quit-time local achievement save using the existing `TakisSaveAchievements` helper. This intentionally saves only the ported achievement bitfield; the source mod's broader legacy settings file is not compatible with SoapYAR's player table.
+
+
+### Event and achievement eligibility hardening
+- Emblem collection now removes its attached soda display child before spawning the reward burst, preventing an orphaned visual object.
+- Achievement awards now reject tutorial/no-ability players, matching the original award function while guarding the optional legacy tutorial global.
