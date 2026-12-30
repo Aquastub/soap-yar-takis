@@ -79,3 +79,6 @@ sfxinfo[sfx_takcbk].caption = "Crate break"
 -- Original achievement unlock sound (DSACHERN.ogg).
 SafeFreeslot("sfx_achern")
 sfxinfo[sfx_achern].caption = "Achievement unlocked"
+
+SafeFreeslot("sfx_sptclt")
+sfxinfo[sfx_sptclt].caption = "Got it!"
