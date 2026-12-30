@@ -121,3 +121,10 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Imported the remaining crate top/bottom patches and all eight original crate-gib patches.
 - Added an eight-piece paper-sprite burst on crate destruction without depending on the source mod's missing legacy gib helper.
 - The source's camera-frustum culling and camera-specific quake remain intentionally omitted; the port uses always-present 3D planes to avoid a hard dependency on its camera subsystem.
+
+
+### Heart-crate respawn
+
+- Restored the original heart-crate multiplayer/splitscreen respawn option using the engine's `respawnitem` and `respawnitemtime` cvars.
+- Respawn timers are tagged on their own thinker path, preserving the crate's location and angle without changing ordinary `MT_THOK` objects.
+- Crate death sounds now prefer the original Takis crate-break sound when it is available, with an engine sound fallback.
