@@ -835,6 +835,9 @@ addHook("TouchSpecial", function(door, mo)
 end, MT_TAKIS_METALDETECTOR)
 
 
+-- Keep the original short recovery flash even when the legacy global is absent.
+local takis_dummy_flash_tics = (rawget(_G, "flashingtics") or 8*TR)/4
+
 -- Original Takis punching dummy: a returning, knockback-reactive practice
 -- target that can execute a linedef tag when struck.
 SafeFreeslot("SPR_TMIS", "S_TAKIS_DUMMY", "MT_TAKIS_DUMMY")
@@ -845,7 +848,7 @@ states[S_TAKIS_DUMMY] = {
 	action = function(dummy)
 		dummy.health = 0
 		dummy.flags = $ &~MF_SHOOTABLE
-		dummy.flashingtics = flashingtics/4
+		dummy.flashingtics = takis_dummy_flash_tics
 	end,
 }
 mobjinfo[MT_TAKIS_DUMMY] = {
