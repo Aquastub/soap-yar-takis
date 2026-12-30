@@ -1141,3 +1141,38 @@ rawset(_G, "TakisSpawnConfetti", function(mo)
 	end
 	P_RemoveMobj(spawner)
 end)
+
+
+-- Short-lived Takis afterimage used while clutching/skidding at speed.
+function TakisCreateAfterimage(p, me)
+	if not (p and p.valid and me and me.valid) then return end
+	local soap = p.soaptable
+	if not soap then return end
+	if (soap.afterimagecount or 0) >= 3 then return end
+	local ai = P_SpawnMobj(me.x, me.y, me.z, MT_TAKIS_AFTERIMAGE)
+	if not (ai and ai.valid) then return end
+	ai.target = me
+	ai.skin = me.skin
+	ai.sprite = me.sprite
+	ai.sprite2 = me.sprite2
+	ai.frame = me.frame
+	ai.color = me.color
+	ai.colorized = true
+	ai.angle = me.angle
+	ai.scale = me.scale
+	ai.destscale = me.scale
+	ai.tics = 6
+	ai.fuse = 6
+	ai.takis_frame = me.frame
+	ai.takis_spritexoffset = me.spritexoffset or 0
+	ai.takis_spriteyoffset = me.spriteyoffset or 0
+	ai.takis_spritexscale = me.spritexscale or FU
+	ai.takis_spriteyscale = me.spriteyscale or FU
+	ai.takis_rollangle = me.rollangle or 0
+	ai.takis_pitch = me.pitch or 0
+	ai.takis_roll = me.roll or 0
+	ai.blendmode = AST_ADD
+	ai.flags = $|MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOGRAVITY|MF_NOBLOCKMAP
+	soap.afterimagecount = (soap.afterimagecount or 0) + 1
+	return ai
+end
