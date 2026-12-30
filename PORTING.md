@@ -250,3 +250,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Tracks visible living `MF_BOSS` encounters per Takis player, updates the tracked boss when another visible encounter becomes relevant, and responds to boss damage/death.
 - Draws a compact boss name and health bar using the target HUD API; no source boss-card art or original title-card animation has been ported yet.
 - This is a functional compatibility implementation, not a byte-for-byte recreation of the original SA-style boss-card presentation. Build/runtime verification remains pending.
+
+
+### Takis character skin definition
+- Restored the original `Skins/Takis/S_SKIN.txt` definition at `src/Skins/Takis/1_SSKIN/S_SKIN`, preserving the original `takisthefox` identity, character flags, colors, movement parameters, double-jump ability, dimensions, and sound assignments.
+- The target branch already contains a substantial Takis sprite set under `src/Skins/Takis/2_Sprites`; the remaining source-only frames and supplementary sprites still need to be reconciled before calling the skin asset port complete.
