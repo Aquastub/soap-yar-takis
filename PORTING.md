@@ -223,3 +223,8 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Emblem collection by Takis now spawns the original floating-note burst, plays the collection sound, and increments the adapted clutch combo with a short combo grace timer.
 - Token collection by Takis broadcasts the happy-face feedback timer to all players, matching the original global status-face reaction.
 - SoapYAR does not currently expose the original status-face HUD, so `tokenhappytime` is retained as a timed shared-player signal rather than drawing the old face widget.
+
+
+### Event and persistence follow-ups
+- Added the original NiGHTS egg-capsule display offset fix to avoid z-fighting.
+- Added a quit-time local achievement save using the existing `TakisSaveAchievements` helper. This intentionally saves only the ported achievement bitfield; the source mod's broader legacy settings file is not compatible with SoapYAR's player table.
