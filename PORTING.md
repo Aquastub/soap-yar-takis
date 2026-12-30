@@ -91,3 +91,11 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Added a shared heartcards health value to SoapYAR's player table (maximum six) and a target-native TakisHealPlayer helper for one-point, full, and damage operations.
 - Takis can collect a heart card after its brief spawn grace period when not already at full heart-card health.
 - This is a first gameplay foundation, not full parity: original HUD animations, heart particle effects, combo reward behavior, and mapthing respawn rules still need porting. The imported sprite assets and Lua build have not yet been runtime-verified in-game.
+
+
+### Heart-card presentation follow-up
+
+- Added the original character-specific visibility behavior: heart cards are hidden for non-Takis display players.
+- Added optional pink sparkle particles when the engine provides the original sparkle object.
+- Restored the floor-impact bounce and landing sound, with a guard for builds where that sound is unavailable.
+- Pickup healing remains limited to the shared heart-card health counter. Original combo rewards and map-item respawn policy still require integration with target-native combo and item-respawn systems.
