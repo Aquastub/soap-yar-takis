@@ -159,7 +159,7 @@ addHook("MobjThinker", function(gun)
 		gun.flags = MF_SPECIAL|MF_NOGRAVITY
 		gun.momz = $*70/71
 		gun.angle = $ + FixedAngle(5*FU)
-		gun.pickupfuse = ($ or 0) + 1
+		if gun.pickupfuse == nil then gun.pickupfuse = 1 else gun.pickupfuse = $+1 end
 		if gun.pickupfuse > 60*TR
 			P_RemoveMobj(gun)
 			return
@@ -185,7 +185,6 @@ addHook("MobjThinker", function(gun)
 		owner.y + P_ReturnThrustY(nil,ang,18*owner.scale),
 		owner.z + owner.height/2
 	)
-	gun.flags2 = $|MF2_DONTDRAW
 end, MT_TAKIS_SHOTGUN)
 
 addHook("MobjDeath", function(gun, inf, source)
