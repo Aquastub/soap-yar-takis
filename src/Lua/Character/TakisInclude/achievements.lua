@@ -1,4 +1,4 @@
--- Original Takis achievement identifiers and metadata.
+-- Original Takis achievement identifiers and metadata.\nlocal ACHIEVEMENT_PATH = "client/summa.dat"
 -- Awards are kept in SoapYAR's shared player table; disk persistence and
 -- the legacy trophy/HUD presentation are handled in a later parity pass.
 
@@ -48,6 +48,32 @@ for i, name in ipairs(names)
 	}
 end
 
+rawset(_G, "TakisLoadAchievements", function(p)
+	if not (p and p.valid and p.soaptable) then return false end
+	local soap = p.soaptable
+	if soap.achievementsLoaded then return true end
+	soap.achievementsLoaded = true
+	if p ~= consoleplayer or not io or not io.openlocal then return false end
+	local file = io.openlocal(ACHIEVEMENT_PATH, "r")
+	if not file then return true end
+	local value = tonumber(file:read("*a"))
+	file:close()
+	if value and value >= 0 then soap.achievements = value end
+	return true
+end)
+
+rawset(_G, "TakisSaveAchievements", function(p)
+	if not (p and p.valid and p.soaptable) then return false end
+	if p ~= consoleplayer or not io or not io.openlocal then return false end
+	local soap = p.soaptable
+	if not soap.achievementsLoaded then return false end
+	local file = io.openlocal(ACHIEVEMENT_PATH, "w+")
+	if not file then return false end
+	file:write(tostring(soap.achievements or 0))
+	file:close()
+	return true
+end)
+
 rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	if not (p and p.valid and p.soaptable) then return false end
 	local data = TAKIS_ACHIEVEMENTINFO[achievement]
@@ -58,11 +84,15 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	if p.quittime then return false end
 
 	local soap = p.soaptable
+	if p == consoleplayer and not soap.achievementsLoaded then
+		TakisLoadAchievements(p)
+	end
 	soap.achievements = soap.achievements or 0
 	if soap.achievements & achievement then return false end
 	soap.achievements = $|achievement
 	if p == consoleplayer then
 		CONS_Printf(p, "\\x82Achievement unlocked: \\x83"..data.name)
+		TakisSaveAchievements(p)
 	end
 	S_StartSound(nil, sfx_itemup, p)
 	return true
