@@ -77,3 +77,9 @@ This is an initial playable slice, not feature parity: the original 10/13-pellet
 Still outstanding: original enemy/player gib and boss explosion presentation, original hitscan trail/ghost effects, full transformation lifecycle and forced-mode semantics, and runtime verification. The target port deliberately uses simpler impact damage rather than importing the original's helper-heavy combat effects, which are not present in SoapYAR.
 
 - Added an additive, randomly tinted projectile trail using short-lived ghost sprites.
+
+
+### Shotgun lifecycle hardening
+
+- Added player-death cleanup for the shotgun transformation. The attached weapon is removed directly (without triggering the breakaway ragdoll path), and the shared player-table flags, cooldown, shot timer, and transformation bit are reset.
+- CI has passed for the previously pending golden-monitor, ragdoll, projectile-trail, and documentation commits. This confirms the package builds, not that the gameplay has been runtime-tested in SRB2.
