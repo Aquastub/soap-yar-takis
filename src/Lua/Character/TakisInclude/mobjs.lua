@@ -654,3 +654,55 @@ addHook("MobjThinker", function(shot)
 		P_SetObjectMomZ(ghost, P_RandomRange(-3, 3)*ghost.scale)
 	end
 end, MT_TAKIS_GUNSHOT)
+
+
+-- Original Takis achievement trophy and confetti effects.
+SafeFreeslot("SPR_TKFT", "S_TAKIS_TROPHY", "S_TAKIS_FETTI", "MT_TAKIS_FETTI")
+states[S_TAKIS_TROPHY] = {
+	sprite = SPR_TKFT,
+	frame = E|FF_FULLBRIGHT,
+	tics = 1,
+	nextstate = S_TAKIS_TROPHY,
+	action = function(trophy)
+		if not (trophy and trophy.valid) then return end
+		if not trophy.takis_trophyinit
+			trophy.takis_trophyinit = true
+			trophy.flags = MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOGRAVITY
+			trophy.fuse = 6*TR
+			trophy.timealive = 1
+		end
+		local me = trophy.tracer
+		if not (me and me.valid)
+			P_RemoveMobj(trophy)
+			return
+		end
+		if trophy.timealive <= 3*TR
+			P_MoveOrigin(trophy, me.x, me.y, me.z + me.height)
+			if P_MobjFlip(me) == 1
+				trophy.eflags = $ &~MFE_VERTICALFLIP
+			else
+				trophy.eflags = $|MFE_VERTICALFLIP
+			end
+		elseif trophy.flags & MF_NOGRAVITY
+			trophy.flags = $ &~MF_NOGRAVITY
+			trophy.momx, trophy.momy = me.momx, me.momy
+			trophy.momz = me.momz
+			P_SetObjectMomZ(trophy, 10*trophy.scale, false)
+		end
+		trophy.timealive = $+1
+	end,
+}
+states[S_TAKIS_FETTI] = {
+	sprite = SPR_TKFT,
+	frame = A|FF_PAPERSPRITE,
+	tics = -1,
+}
+mobjinfo[MT_TAKIS_FETTI] = {
+	doomednum = -1,
+	spawnstate = S_TAKIS_FETTI,
+	flags = MF_NOCLIP|MF_NOCLIPTHING,
+	height = 4*FU,
+	radius = 4*FU,
+	speed = 2*FU,
+	mass = FU,
+}
