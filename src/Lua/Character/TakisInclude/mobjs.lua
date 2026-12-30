@@ -58,6 +58,71 @@ states[S_TAKIS_NBR_T] = {
 }
 
 
+
+-- Original Takis heart-card collectible (visual and pickup logic).
+SafeFreeslot("SPR_HTCD", "S_TAKIS_HEARTCARD_SPIN", "MT_TAKIS_HEARTCARD")
+states[S_TAKIS_HEARTCARD_SPIN] = {
+	sprite = SPR_HTCD,
+	frame = A|FF_PAPERSPRITE,
+	tics = -1,
+}
+mobjinfo[MT_TAKIS_HEARTCARD] = {
+	doomednum = -1,
+	spawnstate = S_TAKIS_HEARTCARD_SPIN,
+	spawnhealth = 1000,
+	height = 50*FU,
+	radius = 25*FU,
+	flags = MF_SLIDEME|MF_SPECIAL,
+}
+
+addHook("MobjSpawn", function(card)
+	if not (card and card.valid) then return end
+	card.timealive = 0
+	card.groundtime = 0
+	card.spritexscale = 2*FU
+	card.spriteyscale = 2*FU
+end, MT_TAKIS_HEARTCARD)
+
+addHook("MapThingSpawn", function(card, mt)
+	if not (card and card.valid) then return end
+	card.spawnedfrommt = true
+	card.cardhadambush = (mt.options & MTF_AMBUSH) ~= 0
+	if card.cardhadambush then card.flags = $|MF_NOGRAVITY end
+end, MT_TAKIS_HEARTCARD)
+
+addHook("MobjThinker", function(card)
+	if not (card and card.valid) then return end
+	card.timealive = (card.timealive or 0) + 1
+	card.angle = $ + FixedAngle(5*FU)
+	if not card.spawnedfrommt and card.timealive >= TAKIS_MAX_HEARTCARD_FUSE
+		P_RemoveMobj(card)
+		return
+	end
+	if P_IsObjectOnGround(card)
+		card.groundtime = $+1
+		card.spriteyoffset = 3*FU + FixedMul(FU, sin(card.groundtime*3*ANG2))
+	else
+		card.groundtime = max(0, card.groundtime-1)
+	end
+end, MT_TAKIS_HEARTCARD)
+
+addHook("MobjDeath", function(card, inf, source)
+	if not (card and card.valid) then return end
+	if not (source and source.valid and source.player and source.player.valid)
+	or source.skin ~= TAKIS_SKIN
+		card.health = 1000
+		return true
+	end
+	local p = source.player
+	local soap = p.soaptable
+	if (card.timealive or 0) <= 4 or not TakisHealPlayer(p, source, soap, 1, 1)
+		card.health = 1000
+		return true
+	end
+	S_StartSound(source, sfx_takhel or sfx_itemup, p)
+	return true
+end, MT_TAKIS_HEARTCARD)
+
 -- Original Takis shotgun object definitions. Gameplay hooks are ported separately.
 SafeFreeslot("SPR_SHGN", "SPR_TVSG")
 SafeFreeslot("S_TAKIS_SHOTGUN", "S_TAKIS_GUNSHOT")
