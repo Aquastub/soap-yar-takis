@@ -741,6 +741,18 @@ Takis_Hook.addHook("Takis_Thinker",function(p)
 		end
 	end
 	
+	--original Takis shotgun firing takes priority over spin specials.
+	if soap.shotgunned
+		if soap.shotguncooldown > 0 then soap.shotguncooldown = $-1 end
+		if soap.timesincelastshot > 0 then soap.timesincelastshot = $-1 end
+		if soap.use == 1
+		and me.health
+		and not soap.inPain
+		and not (soap.noability & NOABIL_SHOTGUN)
+			Takis_DoShotgunShot(p)
+		end
+	end
+	
 	--spin specials
 	if (soap.use)
 		
@@ -762,6 +774,7 @@ Takis_Hook.addHook("Takis_Thinker",function(p)
 		and (me.state ~= S_PLAY_GASP)
 		and (me.sprite2 ~= SPR2_PAIN)
 		and (p.powers[pw_carry] ~= CR_NIGHTSMODE)
+		and not soap.shotgunned
 		and not (soap.noability & NOABIL_CLUTCH)
 		and not (soap.isSliding)
 			if lenient
@@ -777,6 +790,7 @@ Takis_Hook.addHook("Takis_Thinker",function(p)
 		and not (soap.inPain)
 		and me.health
 		and (soap.notCarried)
+		and not soap.shotgunned
 		and not (soap.noability & NOABIL_HAMMER or hammer.lockout ~= 0)
 			p.pflags = $|PF_THOKKED &~PF_SHIELDABILITY
 			
