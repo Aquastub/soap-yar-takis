@@ -174,3 +174,9 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Added the map object with its original DoomEd number (7004), dimensions, alarm sound, and touch behavior.
 - Added a 3D ray-sprite frame, warning plate, and flashing alarm assembly.
 - The detector cancels the shotgun transformation and reacts to machine/other metal-bearing players; it does not yet reproduce the original camera-based visibility culling.
+
+### Punching dummy
+
+- Imported the original `TMIST1` sprite and restored the map object (DoomEd 7007).
+- Added the dummy's knockback/return-to-spawn movement, flash/recovery cycle, unique palette colors, and optional linedef execution on hit.
+- The original dummy's separate metal-gib effect is not included yet.
