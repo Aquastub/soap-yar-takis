@@ -217,3 +217,9 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Target selection adapts the original ranked kart scoreboard behavior to SoapYAR: it chooses the living non-owner player with the highest score, and falls back to the owner in single-player. An explicit target can be supplied.
 - Added `TakisSpawnSPB(owner, target, x, y, z)` as the spawn entry point.
 - The target project does not expose the original kart scoreboard, drift-color helper, wind-line effects, or kart sound IDs. The port substitutes score-based selection and a neutral color/ghost trail; kart-specific speed/physics and audio polish remain approximations.
+
+
+### Emblem and token event rewards
+- Emblem collection by Takis now spawns the original floating-note burst, plays the collection sound, and increments the adapted clutch combo with a short combo grace timer.
+- Token collection by Takis broadcasts the happy-face feedback timer to all players, matching the original global status-face reaction.
+- SoapYAR does not currently expose the original status-face HUD, so `tokenhappytime` is retained as a timed shared-player signal rather than drawing the old face widget.
