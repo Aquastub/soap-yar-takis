@@ -102,13 +102,15 @@ rawset(_G, "TakisAwardAchievement", function(p, achievement)
 	soap.achievements = $|achievement
 	soap.achievementQueue = soap.achievementQueue or {}
 	table.insert(soap.achievementQueue, {bit = achievement, tics = 5*TR})
-	local trophy = P_SpawnMobjFromMobj(p.mo, 0, 0, 0, MT_RAY)
-	if trophy and trophy.valid
-		trophy.state = S_TAKIS_TROPHY
-		trophy.tracer = p.mo
-		P_MoveOrigin(trophy, p.mo.x, p.mo.y, p.mo.z + p.mo.height)
+	if p.mo and p.mo.valid
+		local trophy = P_SpawnMobjFromMobj(p.mo, 0, 0, 0, MT_RAY)
+		if trophy and trophy.valid
+			trophy.state = S_TAKIS_TROPHY
+			trophy.tracer = p.mo
+			P_MoveOrigin(trophy, p.mo.x, p.mo.y, p.mo.z + p.mo.height)
+		end
+		if TakisSpawnConfetti then TakisSpawnConfetti(p.mo) end
 	end
-	if TakisSpawnConfetti then TakisSpawnConfetti(p.mo) end
 	if p == consoleplayer then
 		CONS_Printf(p, "\\x82Achievement unlocked: \\x83"..data.name)
 		TakisSaveAchievements(p)
@@ -133,8 +135,8 @@ addHook("HUD", function(v, p)
 	local alpha = 0
 	if item.tics < 10 then alpha = (10-item.tics)<<V_ALPHASHIFT end
 	local y = 168
-	v.drawFill(4, y-3, 152, 27, 31|alpha, V_SNAPTOLEFT|V_SNAPTOBOTTOM)
-	v.drawString(9, y, "ACHIEVEMENT UNLOCKED", V_SNAPTOLEFT|V_SNAPTOBOTTOM|V_ALLOWLOWERCASE|alpha, "thin")
+	v.drawFill(4, y-3, 152, 27, 31, V_SNAPTOLEFT|V_SNAPTOBOTTOM|alpha)
+	v.drawString(9, y, "ACHIEVEMENT UNLOCKED", V_SNAPTOLEFT|V_SNAPTOBOTTOM|V_ALLOWLOWERCASE|alpha, "thin-fixed")
 	v.drawString(9, y+10, data.name, V_SNAPTOLEFT|V_SNAPTOBOTTOM|V_ALLOWLOWERCASE|V_YELLOWMAP|alpha, "thin")
 	if data.icon then
 		local patch = v.cachePatch(data.icon)
