@@ -2,7 +2,7 @@ name: Makefile CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "port/original-takis-features" ]
   pull_request:
     branches: [ "main" ]
 
@@ -52,6 +52,7 @@ jobs:
         path: build/Soap_YAR-${{ env.BUILD_DATE }}-${{ env.BUILD_SHASH }}.pk3
         
     - name: Upload build to Discord
+      if: github.ref == 'refs/heads/main'
       uses: sinshutu/upload-to-discord@master
       env:
         DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
