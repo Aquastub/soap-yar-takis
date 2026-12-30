@@ -189,3 +189,9 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 
 ### Punching dummy hardening
 - Reused the guarded dummy recovery duration during spawn initialization as well as on its flash state, avoiding an undefined legacy-global access in projects that do not expose `flashingtics`.
+
+
+### One-shot gameplay events
+- Ported the Takis Fire Flower kill reward: fire-shield kills restore one heart charge when the player is below the cap.
+- Restored a lightweight spikeball death burst and death sound. The old dust helper dependency was replaced with standalone particles compatible with the target.
+- Other original event hooks (emblem, token, NiGHTS drone, and quit-save behavior) remain under review because their original state/HUD/save APIs differ from the target.
