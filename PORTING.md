@@ -210,3 +210,10 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Broly Ki effect
 - Added the original `MT_TAKIS_BROLYKI` object as a short-lived, player-following subtractive aura using the original Takis sprite sheet and color.
 - Added `TakisSpawnBrolyKi(p, me)` as the guarded spawn helper. The visual object and lifecycle are ported; the source project's external trigger/ability that requests the effect is not yet connected because it depends on its old player-state flow.
+
+
+### Bomb / SPB gimmick
+- Ported `MT_TAKIS_BOMBLMAO`: Takis kart-style sprite, steering and vertical pursuit, distance-based rubberband acceleration, turn smoothing, rolling, ghost trail, spectator away-view camera, enemy/boss hits, and lethal contact with its selected player target.
+- Target selection adapts the original ranked kart scoreboard behavior to SoapYAR: it chooses the living non-owner player with the highest score, and falls back to the owner in single-player. An explicit target can be supplied.
+- Added `TakisSpawnSPB(owner, target, x, y, z)` as the spawn entry point.
+- The target project does not expose the original kart scoreboard, drift-color helper, wind-line effects, or kart sound IDs. The port substitutes score-based selection and a neutral color/ghost trail; kart-specific speed/physics and audio polish remain approximations.
