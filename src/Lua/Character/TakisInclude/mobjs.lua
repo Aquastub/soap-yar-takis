@@ -241,6 +241,81 @@ addHook("MobjDeath", function(crate, inflictor, source)
 	end
 end, MT_TAKIS_HEARTCRATE)
 
+-- Build the original paper-sprite crate as six camera-independent 3D planes.
+-- The original camera helper is intentionally not required here: the native
+-- crate remains visible and the planes are cheap, non-interactive renderers.
+local crate3dframes = {
+	[MT_TAKIS_HEARTCRATE] = {side = C, top = D, bottom = E, half = 32*FU, height = 64*FU},
+	[MT_TAKIS_CRATE] = {side = I, top = J, bottom = K, half = 16*FU, height = 32*FU},
+	[MT_TAKIS_BIGCRATE] = {side = F, top = G, bottom = H, half = 32*FU, height = 64*FU},
+}
+local function Takis_RemoveCratePlanes(crate)
+	if not crate.crateplanes then return end
+	for _, plane in ipairs(crate.crateplanes) do
+		if plane and plane.valid then P_RemoveMobj(plane) end
+	end
+	crate.crateplanes = nil
+	crate.flags2 = $ &~MF2_DONTDRAW
+end
+local function Takis_UpdateCratePlanes(crate, cfg)
+	local half = FixedMul(cfg.half, crate.scale)
+	local height = FixedMul(cfg.height, crate.scale)
+	if not crate.crateplanes then
+		crate.crateplanes = {}
+		for i = 1, 6 do
+			local plane = P_SpawnMobjFromMobj(crate, 0, 0, 0, MT_RAY)
+			if not (plane and plane.valid) then
+				Takis_RemoveCratePlanes(crate)
+				return
+			end
+			plane.tics, plane.fuse = -1, -1
+			plane.flags = MF_NOBLOCKMAP|MF_NOCLIP|MF_NOCLIPHEIGHT|MF_NOCLIPTHING|MF_NOGRAVITY|MF_NOSECTOR
+			plane.renderflags = $|RF_PAPERSPRITE|RF_NOSPLATBILLBOARD
+			plane.radius = 0
+			crate.crateplanes[i] = plane
+		end
+		crate.flags2 = $|MF2_DONTDRAW
+	end
+	local planes = crate.crateplanes
+	for i = 1, 4 do
+		local plane = planes[i]
+		if not (plane and plane.valid) then Takis_RemoveCratePlanes(crate); return end
+		local angle = crate.angle + FixedAngle(90*FU*(i-1))
+		plane.sprite, plane.frame = SPR_HTCD, cfg.side
+		plane.renderflags = RF_PAPERSPRITE|RF_NOSPLATBILLBOARD
+		plane.angle = angle + ANGLE_90
+		plane.height = height
+		plane.scale = crate.scale
+		P_MoveOrigin(plane,
+			crate.x + P_ReturnThrustX(nil, angle, half),
+			crate.y + P_ReturnThrustY(nil, angle, half),
+			crate.z)
+	end
+	for i = 5, 6 do
+		local plane = planes[i]
+		if not (plane and plane.valid) then Takis_RemoveCratePlanes(crate); return end
+		plane.sprite = SPR_HTCD
+		plane.frame = (i == 5) and cfg.top or cfg.bottom
+		plane.renderflags = RF_FLOORSPRITE|RF_NOSPLATBILLBOARD
+		plane.angle = crate.angle
+		plane.height = 0
+		plane.scale = crate.scale
+		local z = (i == 5) and crate.z + height or crate.z
+		P_MoveOrigin(plane, crate.x, crate.y, z)
+	end
+end
+for mt, cfg in pairs(crate3dframes) do
+	addHook("MobjThinker", function(crate)
+		if not (crate and crate.valid) then return end
+		if crate.health <= 0 then Takis_RemoveCratePlanes(crate); return end
+		Takis_UpdateCratePlanes(crate, cfg)
+	end, mt)
+	addHook("MobjRemoved", Takis_RemoveCratePlanes, mt)
+	addHook("MobjDeath", function(crate)
+		Takis_RemoveCratePlanes(crate)
+	end, mt)
+end)
+
 -- Original Takis shotgun object definitions. Gameplay hooks are ported separately.
 SafeFreeslot("SPR_SHGN", "SPR_TVSG")
 SafeFreeslot("S_TAKIS_SHOTGUN", "S_TAKIS_GUNSHOT")
