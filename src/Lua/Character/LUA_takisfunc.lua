@@ -147,6 +147,9 @@ rawset(_G,"Takis_DoClutch",function(p,riding)
 			
 			spammed = true
 			clutch.spamcount = $+1
+			if clutch.spamcount >= 5 and TakisAwardAchievement
+				TakisAwardAchievement(p, ACHIEVEMENT_CLUTCHSPAM)
+			end
 			clutch.combo = 0
 			clutch.combotime = 0
 			thrust = FU/5
