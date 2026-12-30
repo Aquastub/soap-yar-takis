@@ -155,3 +155,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Added original achievement icon patch identifiers and scale metadata to the registry.
 - Added multiplayer achievement announcements and notification sounds when an achievement is awarded.
 - The icon patch assets themselves and the full animated achievement HUD/trophy effect are not yet imported.
+
+- Connected the shotgun transformation to the original `ACHIEVEMENT_BOOMSTICK` award.
