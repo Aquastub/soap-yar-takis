@@ -225,3 +225,56 @@ addHook("MobjDeath", function(shot, inflictor, source)
 		return true
 	end
 end, MT_TAKIS_GUNSHOT)
+
+
+-- Golden shotgun monitor variant and mapthing argument support.
+SafeFreeslot("S_SHOTGUN_GOLDBOX", "MT_SHOTGUN_GOLDBOX")
+states[S_SHOTGUN_GOLDBOX] = {
+	sprite = SPR_TVSG,
+	frame = B,
+	tics = 2,
+	nextstate = S_GOLDBOX_FLICKER,
+}
+mobjinfo[MT_SHOTGUN_GOLDBOX] = {
+	doomednum = -1,
+	spawnstate = S_SHOTGUN_GOLDBOX,
+	painstate = S_SHOTGUN_GOLDBOX,
+	deathstate = S_GOLDBOX_OFF1,
+	deathsound = sfx_pop,
+	reactiontime = 8,
+	speed = 1,
+	damage = MT_SHOTGUN_ICON,
+	mass = 100,
+	flags = MF_SOLID|MF_SHOOTABLE|MF_MONITOR|MF_GRENADEBOUNCE,
+	height = 44*FU,
+	radius = 20*FU,
+}
+addHook("MapThingSpawn", function(mo, mt)
+	if not (mo and mo.valid and mt and mt.args) then return end
+	local args = mt.args[0] or 0
+	if args & 1
+		mo.type = MT_SHOTGUN_GOLDBOX
+	end
+	if args & 2
+		mo.forcebox = true
+	end
+end, MT_SHOTGUN_BOX)
+
+-- The original weapon breaks away as a small spinning ragdoll when its
+-- transformation is interrupted by damage or another engine event.
+addHook("MobjDeath", function(gun, inflictor)
+	if gun.dropped or gun.ragdoll then return end
+	local rag = P_SpawnMobjFromMobj(gun, 0, 0, 0, MT_TAKIS_SHOTGUN)
+	if not (rag and rag.valid) then return end
+	rag.ragdoll = true
+	rag.timealive = 0
+	rag.flags = $ &~MF_NOGRAVITY
+	rag.fuse = 4*TR
+	rag.frame = B
+	rag.rollangle = ANGLE_90-(ANG10*3)
+	P_SetObjectMomZ(rag, 10*FU)
+	if inflictor and inflictor.valid
+		P_Thrust(rag, R_PointToAngle2(rag.x, rag.y, inflictor.x, inflictor.y), -5*rag.scale)
+	end
+	S_StartSound(inflictor, sfx_shgnk)
+end, MT_TAKIS_SHOTGUN)
