@@ -165,3 +165,5 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Added the original Takis trophy pop-up effect and confetti burst using the imported `TKFT` sprite frames.
 
 - Imported and registered the original achievement-unlock sound (`DSACHERN.ogg`); unlock notifications now use it.
+
+- Restored the original Clutch Spam achievement trigger: five consecutive badly timed clutch attempts award `ACHIEVEMENT_CLUTCHSPAM`.
