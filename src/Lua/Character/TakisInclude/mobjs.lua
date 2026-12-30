@@ -151,3 +151,53 @@ mobjinfo[MT_SHOTGUN_ICON] = {
 	height = 8*FU,
 	radius = 8*FU,
 }
+
+
+-- Keep the shotgun model attached to its owner, or make dropped weapons collectible.
+addHook("MobjThinker", function(gun)
+	if gun.dropped
+		gun.flags = MF_SPECIAL|MF_NOGRAVITY
+		gun.momz = $*70/71
+		gun.angle = $ + FixedAngle(5*FU)
+		gun.pickupfuse = ($ or 0) + 1
+		if gun.pickupfuse > 60*TR
+			P_RemoveMobj(gun)
+			return
+		end
+		return
+	end
+	local owner = gun.target
+	if not (owner and owner.valid and owner.player and owner.player.valid)
+		P_RemoveMobj(gun)
+		return
+	end
+	local p = owner.player
+	local soap = p.soaptable
+	if not soap or not soap.shotgunned
+		P_RemoveMobj(gun)
+		return
+	end
+	local ang = p.drawangle - ANGLE_90
+	gun.angle = p.drawangle
+	gun.scale = owner.scale
+	P_MoveOrigin(gun,
+		owner.x + P_ReturnThrustX(nil,ang,18*owner.scale),
+		owner.y + P_ReturnThrustY(nil,ang,18*owner.scale),
+		owner.z + owner.height/2
+	)
+	gun.flags2 = $|MF2_DONTDRAW
+end, MT_TAKIS_SHOTGUN)
+
+addHook("MobjDeath", function(gun, inf, source)
+	if not gun.dropped then return end
+	if not (source and source.valid and source.player and source.player.valid)
+		gun.health = 1
+		return true
+	end
+	local p = source.player
+	if source.skin ~= TAKIS_SKIN or not Takis_Shotgunify(p, gun.forceon == true)
+		gun.health = 1
+		return true
+	end
+	return true
+end, MT_TAKIS_SHOTGUN)
