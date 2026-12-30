@@ -17,7 +17,8 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 
 - [x] Audit source-only gameplay systems and map each to the current Takis/SoapYar API.
 - [x] Stage 1: add guarded original Takis compatibility constants, transformation IDs, hurt-message IDs, and combo-rank progression in `src/Lua/Character/TakisInclude/legacy.lua`; load it before the Takis include modules.
-- [ ] Stage 2: port unique movement, transformation, combat, item, boss, and event behavior into the current Takis modules.
+- [x] Stage 2 foundation: restore the original Takis no-ability flags (`WAVEDASH`, `SHOTGUN`, `SHIELD`, `TRANSFO`), the `MOBILETAUNT` alias, and the original `NOABIL_SPIN` / `NOABIL_ALL` composites. Restore original taunt distance and taunt flag constants.
+- [ ] Stage 2 gameplay: port unique movement, transformation, combat, item, boss, and event behavior into the current Takis modules.
 - [ ] Port achievements and save/config behavior using SoapYar's client-save conventions.
 - [ ] Port taunts and taunt interactions through `SoapTaunt_AddTaunt` and the current taunt wheel.
 - [ ] Port HUD, combo, boss title, and menu features using the current HUD/MenuLib interfaces.
@@ -29,6 +30,7 @@ This port keeps SoapYar's loader, shared character tables, hook/event architectu
 
 - The target already implements core Takis movement such as clutch and hammer-blast behavior; these systems should be extended rather than duplicated.
 - The original shotgun, heart-card, and crate modules depend on legacy helpers and object definitions, so they need dependency-by-dependency migration rather than direct inclusion.
+- The target's no-ability enum initially omitted several original Takis flags; these are now restored as additional bits without changing the existing SoapYAR flag positions.
 
 ## Initial audit
 
