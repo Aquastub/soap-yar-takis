@@ -167,3 +167,10 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Imported and registered the original achievement-unlock sound (`DSACHERN.ogg`); unlock notifications now use it.
 
 - Restored the original Clutch Spam achievement trigger: five consecutive badly timed clutch attempts award `ACHIEVEMENT_CLUTCHSPAM`.
+
+### Metal detector
+
+- Imported all nine original metal detector sprite lumps.
+- Added the map object with its original DoomEd number (7004), dimensions, alarm sound, and touch behavior.
+- Added a 3D ray-sprite frame, warning plate, and flashing alarm assembly.
+- The detector cancels the shotgun transformation and reacts to machine/other metal-bearing players; it does not yet reproduce the original camera-based visibility culling.
