@@ -66,3 +66,12 @@ The target now registers the original shotgun sprite slots, weapon and projectil
 The target's shared player table now carries shotgun state. Collecting a dropped shotgun as Takis activates the transformation; the weapon model follows the player; pressing the use input fires a five-projectile spread with a short cooldown and recoil. The firing input is gated by the shotgun no-ability flag and suppresses clutch/hammer activation while transformed. Projectiles use the target's missile object type and inherit the player's momentum.
 
 This is an initial playable slice, not feature parity: the original 10/13-pellet spread variants, chaingun mode, enemy/boss gib effects, player-vs-player rules, weapon ragdoll/drop behavior, golden monitor mapthing args, and full transformation exit/visual cleanup remain to be ported and tested. No successful engine build or in-game test has been confirmed yet.
+
+
+### Shotgun parity follow-up
+
+- Added a target-native projectile impact hook with owner filtering and damage against shootable objects.
+- Added the original golden monitor variant, including the two mapthing argument bits (golden and forced).
+- Added a detached weapon breakaway/ragdoll state and lifetime handling.
+
+Still outstanding: original enemy/player gib and boss explosion presentation, original hitscan trail/ghost effects, full transformation lifecycle and forced-mode semantics, and runtime verification. The target port deliberately uses simpler impact damage rather than importing the original's helper-heavy combat effects, which are not present in SoapYAR.
