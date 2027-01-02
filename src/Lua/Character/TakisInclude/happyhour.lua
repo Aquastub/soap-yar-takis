@@ -87,12 +87,12 @@ addHook("ThinkFrame", function()
 	if ptspicer ~= nil and gametype == ptspicer and ptsr and cv
 	and cv.timelimit and cv.timelimit.value ~= nil then
 		hh.othergt = true
-		hh.happyhour = ptsr.pizzatime == true
+		hh.happyhour = not not ptsr.pizzatime
 		hh.timelimit = cv.timelimit.value * TICRATE * 60
 		hh.timeleft = ptsr.timeleft or 0
 		hh.time = ptsr.pizzatime_tics or 0
 		hh.overtime = hh.timeleft <= 0 and hh.happyhour
-		hh.gameover = ptsr.gameover == true
+		hh.gameover = not not ptsr.gameover
 		hh.gameovertics = ptsr.intermission_tics or ptsr.gameover_tics or 0
 	else
 		hh.othergt = false
