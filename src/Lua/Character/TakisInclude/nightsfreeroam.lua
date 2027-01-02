@@ -111,9 +111,11 @@ if MT_NIGHTSDRONE
 			return true
 		end
 		if t.nightsfreeroam
-			stopfreeroam(p, false)
-			p.nightstime = t.nightsfreeroamtime
-			return true
+			local remaining = t.nightsfreeroamtime
+			t.nightsfreeroam = false
+			t.nightsfreeroamtime = 0
+			p.nightstime = remaining
+			-- Let the engine's normal drone touch behavior finish.
 		end
 	end, MT_NIGHTSDRONE)
 end
