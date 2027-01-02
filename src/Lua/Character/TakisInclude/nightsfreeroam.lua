@@ -17,7 +17,8 @@ local function stopfreeroam(p, fall)
 	if not t then return end
 	t.nightsfreeroam = false
 	t.nightsfreeroamtime = 0
-	if fall and p.powers[pw_carry] ~= CR_NIGHTSMODE
+	if fall and CR_NIGHTSFALL and CR_NIGHTSMODE
+		and p.powers[pw_carry] ~= CR_NIGHTSMODE then
 		p.powers[pw_carry] = CR_NIGHTSFALL
 	end
 end
