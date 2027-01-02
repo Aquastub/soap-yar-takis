@@ -262,3 +262,12 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 - Ported the temporary free-flight timer, sparkle trail, transform cooldown, drone exit, and timeout-to-NiGHTS-fall behavior with guards for optional NiGHTS actors.
 - Loaded the module from Takis initialization. It does not replace the normal NiGHTS thinker or duplicate the legacy Takis hooks.
 - This is a clean adaptation of the optional free-roam behavior credited in the source README to BuggieTheBug; no source Lua file was copied. Runtime validation in SRB2 remains pending.
+
+
+### Happy Hour controller foundation
+
+- Added a SoapYAR-native shared `HAPPY_HOUR` state table and the `HH_Reset`, `HH_CanDoHappyStuff`, and `GetHappyHourMusic` compatibility entry points.
+- Map-header music/no-music settings are read safely, and map changes reset the controller state.
+- Added guarded PTSR state mirroring when its optional public globals are available, plus NetVars synchronization for the shared controller fields.
+- Loaded the controller from Takis initialization.
+- This is only the controller/configuration foundation: the original map trigger and exit objects, checkpoint/exit sequence, music transitions, and HUD/presentation are not ported yet. Build and SRB2 runtime verification remain pending.
