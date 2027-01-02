@@ -255,3 +255,10 @@ Still outstanding: original enemy/player gib and boss explosion presentation, or
 ### Takis character skin definition
 - Restored the original `Skins/Takis/S_SKIN.txt` definition at `src/Skins/Takis/1_SSKIN/S_SKIN`, preserving the original `takisthefox` identity, character flags, colors, movement parameters, double-jump ability, dimensions, and sound assignments.
 - The target branch already contains a substantial Takis sprite set under `src/Skins/Takis/2_Sprites`; the remaining source-only frames and supplementary sprites still need to be reconciled before calling the skin asset port complete.
+
+
+### NiGHTS free-roam compatibility
+- Added a SoapYAR-native `Takis_NiGHTSFreeroam(p)` entry point and isolated thinker state under `p.soaptable`.
+- Ported the temporary free-flight timer, sparkle trail, transform cooldown, drone exit, and timeout-to-NiGHTS-fall behavior with guards for optional NiGHTS actors.
+- Loaded the module from Takis initialization. It does not replace the normal NiGHTS thinker or duplicate the legacy Takis hooks.
+- This is a clean adaptation of the optional free-roam behavior credited in the source README to BuggieTheBug; no source Lua file was copied. Runtime validation in SRB2 remains pending.
