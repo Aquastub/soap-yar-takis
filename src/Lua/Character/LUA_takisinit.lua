@@ -37,6 +37,7 @@ local includes = {
 	"bosshud.lua",
 	"player.lua",
 	"mobjs.lua",
+	"nightsfreeroam.lua",
 }
 for k,file in ipairs(includes)
 	dofile("Character/TakisInclude/"..file)
